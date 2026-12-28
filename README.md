@@ -2,7 +2,7 @@
 
 <a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-light.svg" width="100%" /></a>
 
-<a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v2.svg" width="100%" /></a>
+<a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
 
 <p>
   <a href="#30-秒快速安装">快速安装</a> · <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a> · <a href="https://www.npmjs.com/package/@zhivita/cli">@zhivita/cli</a>
@@ -12,9 +12,9 @@
 
 ---
 
-**ZhiVita Voice Agent** 是一套让你在 AI 助手里直接搭建、拨打并迭代外呼语音 Agent 的 Skill 与命令行工具（`zvt`）。你在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 里说清业务场景，Agent 就能自动生成话术、校验外呼需求、直接拨通你的手机真机试听，并在挂机后拉回录音转写、意向判定与变量抽取。从想法到听见第一通真机电话，30 秒内完成。
+**ZhiVita Voice Agent** 让你的 AI 助手直接搭建并拨打真人级外呼语音 Agent。支持按你的业务需求自己写话术，草稿直接打到手机上试听对话，挂机自动出录音转写、意向判定与变量抽取。
 
-传统做一条外呼话术，要在后台十几个表单页里来回切换、手动填流程和意向规则、改一句就要等审核或重新合成音频、测完还要自己翻录音一条条核对。ZhiVita 从设计之初就是为 AI Agent 原生协作打造的：本地浏览器一键授权不落明文、专业需求自带确定性校验、体验通话直连最新草稿且自动补齐音频——改完就打、挂机就复盘，把外呼调试变成对话里的几轮迭代。
+不必在传统后台的表单和流程画布里来回切换——从需求对齐、文本测试、真机试听到录音复盘，全部在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 的同一个对话里完成。
 
 ---
 

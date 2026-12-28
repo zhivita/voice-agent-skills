@@ -66,7 +66,7 @@
   <text x="104" y="322" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">zvt call-record</text>
   <text x="230" y="322" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">挂机拉取录音转写与复盘</text>
 
-  <text x="76" y="360" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">草稿即支持试听 · 无需先审核 · 支持多轮对话调优</text>
+  <text x="76" y="360" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">支持按你的需求定制话术 · 直接打到手机试听对话</text>
 
   <!-- Right Subcard: Live Call & Structured Review -->
   <rect x="494" y="160" width="410" height="218" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
