@@ -13,9 +13,9 @@
 不必在传统后台的表单和流程画布里来回切换——从需求对齐、文本测试、真机试听到录音复盘，全部在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 的同一个对话里完成。
 
 <p align="center">
-  <a href="https://aicc.zhivita.com/workbench"><img alt="进入在线工作台" src="./assets/btn-workbench-v4.svg" height="36" /></a>
+  <a href="https://aicc.zhivita.com/workbench" target="_blank" rel="noopener noreferrer"><img alt="进入在线工作台" src="./assets/btn-workbench-v5.svg" height="36" /></a>
   &nbsp;&nbsp;&nbsp;
-  <a href="#1-安装"><img alt="快速安装指南" src="./assets/btn-install-v4.svg" height="36" /></a>
+  <a href="#1-安装"><img alt="快速安装指南" src="./assets/btn-install-v5.svg" height="36" /></a>
 </p>
 
 ---
