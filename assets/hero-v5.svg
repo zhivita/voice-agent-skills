@@ -48,19 +48,19 @@
     <polygon points="50,50 44.8,39.5 16.5,68.7 31.5,68.7" fill="#0558FA"/>
     <polygon points="31.5,68.7 67,68.7 72.5,80 37,80" fill="url(#zv-bot)"/>
   </g>
-  <text x="419" y="60" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="14" font-weight="700">ZhiVita</text>
+  <text x="419" y="60" fill="#0F172A" font-family="'SF Pro Text', 'PingFang SC', 'Inter', -apple-system, sans-serif" font-size="14" font-weight="600">ZhiVita</text>
   <line x1="477" y1="48" x2="477" y2="62" stroke="#CBD5E1"/>
-  <text x="488" y="60" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="13">Agentlab·一知</text>
+  <text x="488" y="60" fill="#475569" font-family="'SF Pro Text', 'PingFang SC', 'Inter', -apple-system, sans-serif" font-size="13" font-weight="400">Agentlab·一知</text>
 
   <!-- Two-line Headline -->
-  <text x="480" y="130" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">一句话搭建外呼语音 Agent</text>
-  <text x="480" y="180" text-anchor="middle" fill="url(#title-grad)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">30 秒打到手机真机试听</text>
+  <text x="480" y="130" text-anchor="middle" fill="#0F172A" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">一句话搭建外呼语音 Agent</text>
+  <text x="480" y="180" text-anchor="middle" fill="url(#title-grad)" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">30 秒打到手机真机试听</text>
 
-  <!-- Primary CTA Pill -->
-  <rect x="330" y="212" width="300" height="46" rx="23" fill="#0F172A"/>
-  <text x="480" y="240" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="15" font-weight="600">发一句话给 AI，立刻开始  →</text>
+  <!-- Refined Primary CTA Pill -->
+  <rect x="315" y="213" width="330" height="44" rx="22" fill="#0F172A" stroke="#1E293B"/>
+  <text x="480" y="240" text-anchor="middle" fill="#F8FAFC" font-family="'PingFang SC', 'SF Pro Text', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" font-weight="500" letter-spacing="0.6">发一句话给 Agent，立刻试听体验  →</text>
 
   <!-- Trust Credentials Strip -->
   <line x1="120" y1="288" x2="840" y2="288" stroke="#CBD5E1" stroke-opacity="0.65"/>
-  <text x="480" y="318" text-anchor="middle" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="13">390ms 全双工响应   ·   毫秒级语义打断   ·   30亿+ 行业交互语料   ·   本地凭据不落明文</text>
+  <text x="480" y="318" text-anchor="middle" fill="#64748B" font-family="'PingFang SC', 'SF Pro Text', 'Inter', -apple-system, sans-serif" font-size="13" font-weight="400" letter-spacing="0.3">390ms 全双工响应   ·   毫秒级语义打断   ·   30亿+ 行业交互语料   ·   本地凭据不落明文</text>
 </svg>
