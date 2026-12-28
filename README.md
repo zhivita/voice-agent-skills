@@ -1,14 +1,8 @@
 <div align="center">
 
-<a href="#1-安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-v5.svg" width="100%" /></a>
+<a href="#1-安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-v6.svg" width="100%" /></a>
 
 <a href="#1-安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
-
-<p>
-  <a href="https://aicc.zhivita.com/workbench"><img alt="进入在线工作台" src="./assets/link-workbench.svg" height="28" /></a>
-  &nbsp;&nbsp;&nbsp;
-  <a href="#1-安装"><img alt="快速安装指南" src="./assets/link-install.svg" height="28" /></a>
-</p>
 
 </div>
 
@@ -17,6 +11,12 @@
 **ZhiVita Voice Agent** 让你的 AI 助手直接搭建并拨打真人级外呼语音 Agent。支持按你的业务需求自己写话术，草稿直接打到手机上试听对话，挂机自动出录音转写、意向判定与变量抽取。
 
 不必在传统后台的表单和流程画布里来回切换——从需求对齐、文本测试、真机试听到录音复盘，全部在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 的同一个对话里完成。
+
+<p>
+  <a href="https://aicc.zhivita.com/workbench"><img alt="进入在线工作台" src="./assets/link-workbench-v2.svg" height="26" /></a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="#1-安装"><img alt="快速安装指南" src="./assets/link-install-v2.svg" height="26" /></a>
+</p>
 
 ---
 
@@ -98,9 +98,9 @@ zvt call-record --call-id <call_id> --wait --timeout 60    # 拉取录音、转�
 
 ### 安全与合规约定
 
-- **密钥不进聊天框**：`API Key for Agent` 仅通过 `zvt auth login --gui` 写入系统凭据库，绝不要求明文粘贴到对话。
-- **体验呼叫锁定本机绑定号**：`zvt trial-call` 仅免短信呼叫当前密钥绑定的子账号手机号（单号日限 10 通 / 企业日限 30 通 / 单通最长 5 分钟）。
-- **正式外呼须人工审核**：体验通话无需先发布，但用于正式批量外呼前必须在详情页点击 **「提交发布」** 并通过平台人工审核。
+- 密钥不进聊天框：API Key 仅通过本地授权页写入操作系统凭据库，不在对话中明文传输。
+- 体验通话锁定本人手机号：体验呼叫免短信直呼当前账号绑定手机号（单号日限 10 通、企业日限 30 通、单通最长 5 分钟）。
+- 正式外呼需人工审核：草稿可直接试听体验，用于正式批量外呼前需在详情页提交发布并经人工审核通过。
 
 ---
 
