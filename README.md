@@ -1,11 +1,11 @@
 <div align="center">
 
-<a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-light.svg" width="100%" /></a>
+<a href="#1-安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-light.svg" width="100%" /></a>
 
-<a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
+<a href="#1-安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
 
 <p>
-  <a href="https://aicc.zhivita.com/workbench">在线工作台</a> · <a href="#30-秒快速安装">快速安装</a> · <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a> · <a href="https://www.npmjs.com/package/@zhivita/cli">@zhivita/cli</a>
+  <a href="https://aicc.zhivita.com/workbench">在线工作台</a> · <a href="#1-安装">快速安装</a> · <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a> · <a href="https://www.npmjs.com/package/@zhivita/cli">@zhivita/cli</a>
 </p>
 
 </div>
@@ -26,95 +26,61 @@
 
 ---
 
-## 30 秒快速安装
+## 1. 安装
 
-### 1. 安装 Skill 套件
+### 1.1 让 Agent 自己装好
 
-**方式 A：直接发给你的 AI 助手（零终端，最省事）**
-
-把下面这句话直接发给 Claude Code / Cursor / Codex / WorkBuddy / Antigravity：
+把下面这段粘进你的 Agent（Claude Code / Cursor / Codex / WorkBuddy / Antigravity）：
 
 ```text
-请从 https://github.com/zhivita/voice-agent-skills.git 安装 ZhiVita Voice Agent 的 Skill，安装完成后先向我介绍一下内置 CLI 的核心能力与使用方式。
+帮我装好 ZhiVita Voice Agent Skill：https://github.com/zhivita/voice-agent-skills
+
+安装完成后，先向我介绍一下内置 CLI 的核心能力与使用方式。
 ```
 
-**方式 B：通过 Skills CLI 一键安装（通用：Cursor / Codex / Antigravity / Claude Code）**
+首次使用时，Agent 会自动检测 Node.js 环境、安装 `@zhivita/cli`，并在浏览器拉起授权页绑定你的 `API Key for Agent`（尚未注册可先前往 [ZhiVita 在线工作台](https://aicc.zhivita.com/workbench) 开通）。
+
+### 1.2 用 npx 添加 Skill
+
+只安装 Skill 套件：
 
 ```bash
 npx skills add https://github.com/zhivita/voice-agent-skills
 ```
 
-**方式 C：Claude Code 插件市场一键安装**
-
-```text
-/plugin marketplace add zhivita/voice-agent-skills
-/plugin install zhivita-voice-agent@zhivita-voice-agent-skills
-```
-
-**方式 D：手动克隆**
-
-```bash
-git clone https://github.com/zhivita/voice-agent-skills.git
-# 将 skills/ 下的 4 个目录复制或软链到你的 Agent skills 目录（如 .agents/skills/）
-```
-
-### 2. 安装配套 CLI（Node.js ≥ 18）
-
-```bash
-npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
-```
-
-> 海外网络或企业私有源可直接使用 `npm install -g @zhivita/cli`。
-
-### 3. 浏览器一键授权
-
-```bash
-zvt auth login --gui
-zvt auth status
-```
-
-> 尚未注册？先前往 [ZhiVita 在线工作台](https://aicc.zhivita.com/workbench) 注册账号并获取 `API Key for Agent`。
+> Claude Code 用户也可以直接运行 `/plugin marketplace add zhivita/voice-agent-skills` 安装插件包；如需手动安装配套 CLI（要求 Node.js ≥ 18），执行 `npm install -g @zhivita/cli --registry=https://registry.npmmirror.com`。
 
 ---
 
-## 装完后直接这样说（Prompt 示例）
+## 2. 拿第一个任务练练手
+
+装好并完成授权后，直接用大白话告诉 Agent 你想建什么外呼机器人：
+
+```text
+帮我建一个汽车售后保养邀约外呼机器人，针对满 6 个月的老车主，建完直接打给我试听。
+```
+
+Agent 会自动生成话术、意向分级与提取变量，并通过 `zvt trial-call` 直接拨通你绑定的手机号。挂机后对它说「拉一下刚才那通电话的复盘」，就会自动取回录音转写与意向结果，不满意直接继续对话微调。
+
+更多高频指令：
 
 | 你想做什么 | 直接发给 AI 助手 |
 | --- | --- |
-| **首次上手** | `帮我检查 ZhiVita 环境并完成授权` |
-| **一句话极速搭建** | `帮我建一个汽车售后保养邀约外呼语音 Agent，邀请满 6 个月的老车主周末到店，做完打给我试听` |
 | **专业定制** | `参考 examples/auto-maintenance-invite.json 和我的产品手册，定制一个外呼语音 Agent` |
-| **挂机复盘并优化** | `帮我拉一下刚才那通体验电话的转写和意向判定，把开场白缩到 15 字以内再测一通` |
-| **进网页提交发布** | `给我打开这个语音 Agent 的详情页，我要提交发布审核` |
+| **多轮文本测试** | `对刚才搭建的 Bot 跑一轮多轮模拟文本测试，覆盖预约、问价和拒绝三种路径` |
+| **换音色 / 改话术** | `把开场白缩到 15 字以内，换一个更自然的顾问女声，改完再打给我试听` |
+| **提交发布上线** | `给我打开这个语音 Agent 的详情页，我要提交发布审核` |
 
 ---
 
-## 套件结构与职责分工
+## 3. 内置 Skills 与 CLI 速查
 
-```text
-voice-agent-skills/
-├── .claude-plugin/
-│   └── marketplace.json                           # Claude Code 插件市场声明
-├── .github/workflows/
-│   └── validate.yml                               # 自动校验 SKILL.md 与示例 JSON Schema
-├── assets/                                        # 官网同源晴空光学矢量资产（Logo / Hero / Use-Case）
-├── examples/                                      # 3 个可直接复用的真实外呼场景样例
-│   ├── auto-maintenance-invite.json               # 汽车出行 · 保养到店邀约
-│   ├── edu-trial-class-followup.json              # 教育培训 · 体验课线索回访
-│   └── retail-nps-survey.json                     # 零售电商 · 售后满意度调研
-└── skills/
-    ├── zhivita-voice-agent-startup/               # 总览与快速起步（入口路由）
-    ├── zhivita-voice-agent-auth-cli/              # 本地授权与 CLI 版本管理
-    ├── zhivita-voice-agent-builder/               # 新建与调优（含编写指南与 Schema 校验脚本）
-    └── zhivita-voice-agent-trial-call/            # 真机体验通话与挂机复盘
-```
-
-| Skill | 触发场景 | 核心能力 |
-| --- | --- | --- |
-| [`zhivita-voice-agent-startup`](./skills/zhivita-voice-agent-startup/SKILL.md) | 首次了解、端到端需求 | 能力介绍、四步闭环与精准路由 |
-| [`zhivita-voice-agent-auth-cli`](./skills/zhivita-voice-agent-auth-cli/SKILL.md) | 未装 CLI、未登录、报错排查、版本升级 | Node.js 检测、`@zhivita/cli` 安装、`zvt auth login --gui`、`zvt doctor` |
-| [`zhivita-voice-agent-builder`](./skills/zhivita-voice-agent-builder/SKILL.md) | 新建/修改语音 Agent、续聊、查历史、看详情页 | 极速/专业/调优三模式、6 类 Schema 校验、`zvt agent turns`、60s 免登详情页 |
-| [`zhivita-voice-agent-trial-call`](./skills/zhivita-voice-agent-trial-call/SKILL.md) | 打体验电话、查录音转写、复盘优化 | `zvt trial-call` 最新版本直呼、`zvt call-record` 异步复盘与回流调优 |
+| Skill | 职责 |
+| --- | --- |
+| [`zhivita-voice-agent-startup`](./skills/zhivita-voice-agent-startup/SKILL.md) | 总览入口与四步闭环路由 |
+| [`zhivita-voice-agent-auth-cli`](./skills/zhivita-voice-agent-auth-cli/SKILL.md) | Node.js 检测、`@zhivita/cli` 安装、GUI 授权与 `zvt doctor` 自检 |
+| [`zhivita-voice-agent-builder`](./skills/zhivita-voice-agent-builder/SKILL.md) | 极速/专业搭建、6 类 Schema 校验、多轮调优与 60s 免登详情页 |
+| [`zhivita-voice-agent-trial-call`](./skills/zhivita-voice-agent-trial-call/SKILL.md) | 最新草稿直呼绑定手机试听、`zvt call-record` 复盘回流调优 |
 
 ---
 
