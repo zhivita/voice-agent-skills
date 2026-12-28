@@ -55,8 +55,8 @@
   <text x="488" y="57" fill="#64748B" font-family="'SF Pro Text', 'PingFang SC', 'Inter', -apple-system, sans-serif" font-size="13" font-weight="400">Agentlab·一知</text>
 
   <!-- Level 1: Two-line Headline -->
-  <text x="480" y="122" text-anchor="middle" fill="#0F172A" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">一句话搭建外呼语音 Agent</text>
-  <text x="480" y="172" text-anchor="middle" fill="url(#title-grad)" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">30 秒打到手机真机试听</text>
+  <text x="480" y="122" text-anchor="middle" fill="#0F172A" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">一句话搭建语音 Agent</text>
+  <text x="480" y="172" text-anchor="middle" fill="url(#title-grad)" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">30 秒打到手机试听</text>
 
   <!-- Level 2: Plan A — Pure Floating White Pill (zero extra blue) -->
   <g filter="url(#cta-sh)">
