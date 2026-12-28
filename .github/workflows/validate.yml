@@ -1,0 +1,79 @@
+name: Validate Skills & Examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate SKILL.md frontmatter & marketplace.json
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          errors = []
+
+          # 1. Check SKILL.md files
+          skill_dirs = sorted(p for p in Path("skills").iterdir() if p.is_dir())
+          if not skill_dirs:
+              errors.append("No skill directories found under skills/")
+
+          for d in skill_dirs:
+              skill_md = d / "SKILL.md"
+              if not skill_md.exists():
+                  errors.append(f"Missing SKILL.md in {d}")
+                  continue
+              text = skill_md.read_text(encoding="utf-8")
+              m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+              if not m:
+                  errors.append(f"Missing YAML frontmatter in {skill_md}")
+                  continue
+              fm = m.group(1)
+              name_m = re.search(r"^name:\s*(.+)$", fm, re.M)
+              desc_m = re.search(r"^description:\s*(.+)$", fm, re.M)
+              if not name_m:
+                  errors.append(f"Missing 'name' in {skill_md}")
+              elif name_m.group(1).strip().strip('"').strip("'") != d.name:
+                  errors.append(f"Skill name mismatch in {skill_md}: folder={d.name}")
+              if not desc_m:
+                  errors.append(f"Missing 'description' in {skill_md}")
+
+          # 2. Check .claude-plugin/marketplace.json
+          mp = Path(".claude-plugin/marketplace.json")
+          if not mp.exists():
+              errors.append("Missing .claude-plugin/marketplace.json")
+          else:
+              data = json.loads(mp.read_text(encoding="utf-8"))
+              for plugin in data.get("plugins", []):
+                  for s in plugin.get("skills", []):
+                      if not (Path(s) / "SKILL.md").exists():
+                          errors.append(f"marketplace.json references missing skill: {s}")
+
+          if errors:
+              print("Validation failed:")
+              for e in errors:
+                  print(f"  - {e}")
+              sys.exit(1)
+          print(f"OK: validated {len(skill_dirs)} skills and marketplace.json")
+          PY
+
+      - name: Validate example requirement specs
+        run: |
+          for f in examples/*.json; do
+            echo "Validating $f ..."
+            python3 skills/zhivita-voice-agent-builder/scripts/validate_requirement_spec.py "$f"
+          done

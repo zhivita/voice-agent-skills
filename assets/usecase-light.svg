@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" fill="none">
+  <defs>
+    <linearGradient id="uc-bg" x1="0" y1="0" x2="960" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E4EEFF"/>
+      <stop offset="52%" stop-color="#EEF5FF"/>
+      <stop offset="100%" stop-color="#DFECFE"/>
+    </linearGradient>
+    <radialGradient id="uc-sky" cx="12%" cy="10%" r="65%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uc-blue" cx="90%" cy="88%" r="60%">
+      <stop offset="0%" stop-color="#0A4DFB" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#0A4DFB" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uc-warm" cx="85%" cy="15%" r="48%">
+      <stop offset="0%" stop-color="#F7E4D4" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#F7E4D4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="card-shadow" x="12" y="16" width="936" height="404" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#0F172A" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Sky-Blue Optical Frame -->
+  <rect width="960" height="430" rx="22" fill="url(#uc-bg)"/>
+  <rect width="960" height="430" rx="22" fill="url(#uc-sky)"/>
+  <rect width="960" height="430" rx="22" fill="url(#uc-blue)"/>
+  <rect width="960" height="430" rx="22" fill="url(#uc-warm)"/>
+  <rect x="0.5" y="0.5" width="959" height="429" rx="21.5" stroke="#D6E4FB"/>
+
+  <!-- Floating Pure White Workbench Card -->
+  <g filter="url(#card-shadow)">
+    <rect x="32" y="28" width="896" height="374" rx="16" fill="#FFFFFF" stroke="#E2E8F0"/>
+  </g>
+
+  <!-- Card Header -->
+  <line x1="32" y1="80" x2="928" y2="80" stroke="#F1F5F9"/>
+  <text x="56" y="60" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="700">汽车售后保养邀约 · 端到端实测</text>
+  <text x="904" y="60" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">USE CASE / 30s LOOP</text>
+
+  <!-- User Prompt Bubble (right aligned) -->
+  <rect x="248" y="98" width="656" height="44" rx="12" fill="#F4F7FB" stroke="#E2E8F0"/>
+  <text x="268" y="125" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="14">帮我建一个汽车售后保养邀约外呼机器人，针对满 6 个月的老车主，建完直接打给我试听。</text>
+
+  <!-- Left Subcard: CLI Execution Trace -->
+  <rect x="56" y="160" width="420" height="218" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="76" y="190" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="14.5" font-weight="700">ZhiVita CLI · 执行轨迹</text>
+  <text x="456" y="190" text-anchor="end" fill="#059669" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600">3 / 3 完成</text>
+
+  <!-- Step 1 -->
+  <text x="76" y="232" fill="#10B981" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">✓</text>
+  <rect x="96" y="214" width="118" height="24" rx="5" fill="#E2E8F0"/>
+  <text x="104" y="230" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">zvt agent send</text>
+  <text x="222" y="230" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">生成话术、6 级意向与变量</text>
+
+  <!-- Step 2 -->
+  <text x="76" y="278" fill="#10B981" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">✓</text>
+  <rect x="96" y="260" width="118" height="24" rx="5" fill="#E2E8F0"/>
+  <text x="104" y="276" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">zvt trial-call</text>
+  <text x="222" y="276" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">自动补齐音频直呼绑定号</text>
+
+  <!-- Step 3 -->
+  <text x="76" y="324" fill="#10B981" font-family="-apple-system, sans-serif" font-size="14" font-weight="700">✓</text>
+  <rect x="96" y="306" width="126" height="24" rx="5" fill="#E2E8F0"/>
+  <text x="104" y="322" fill="#0F172A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5">zvt call-record</text>
+  <text x="230" y="322" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">挂机拉取录音转写与复盘</text>
+
+  <text x="76" y="360" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">最新草稿即刻可打 · 无需先提交审核 · 支持多轮续聊调优</text>
+
+  <!-- Right Subcard: Live Call & Structured Review -->
+  <rect x="494" y="160" width="410" height="218" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="514" y="190" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="14.5" font-weight="700">真机试听与挂机复盘</text>
+  <text x="884" y="190" text-anchor="end" fill="#059669" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600">00:42 · ANSWERED</text>
+
+  <!-- Call Quote Box -->
+  <rect x="514" y="206" width="370" height="84" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="530" y="232" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">“您好陈先生，这里是品牌售后服务中心，看到您</text>
+  <text x="530" y="254" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">爱车快满半年了，这周末方便过来做一次免费全</text>
+  <text x="530" y="276" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5">车检测和保养吗？”</text>
+
+  <!-- KV Rows -->
+  <text x="514" y="320" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">意向判定</text>
+  <text x="884" y="320" text-anchor="end" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">A（高意向）</text>
+  <line x1="514" y1="334" x2="884" y2="334" stroke="#E2E8F0"/>
+  <text x="514" y="358" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13">意向到店时间</text>
+  <text x="884" y="358" text-anchor="end" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="13.5" font-weight="700">周六上午 10:00</text>
+</svg>
