@@ -2,7 +2,7 @@
 
 <a href="#1-安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-v11.svg" width="100%" /></a>
 
-<a href="#1-安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
+<a href="#1-安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v4.svg" width="100%" /></a>
 
 </div>
 
