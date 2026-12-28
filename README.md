@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="#1-安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-v6.svg" width="100%" /></a>
+<a href="#1-安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-v7.svg" width="100%" /></a>
 
 <a href="#1-安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
 
@@ -12,18 +12,18 @@
 
 不必在传统后台的表单和流程画布里来回切换——从需求对齐、文本测试、真机试听到录音复盘，全部在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 的同一个对话里完成。
 
-<p>
+<p align="center">
   <a href="https://aicc.zhivita.com/workbench"><img alt="进入在线工作台" src="./assets/link-workbench-v2.svg" height="26" /></a>
-  &nbsp;&nbsp;&nbsp;&nbsp;
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="#1-安装"><img alt="快速安装指南" src="./assets/link-install-v2.svg" height="26" /></a>
 </p>
 
 ---
 
-### 工作流一览
+### 工作流参考
 
 <p align="center">
-  <img alt="ZhiVita Voice Agent 五步使用闭环" src="./assets/workflow-v3.svg" width="100%" />
+  <img alt="ZhiVita Voice Agent 五步使用闭环" src="./assets/workflow-v4.svg" width="100%" />
 </p>
 
 ---
@@ -40,7 +40,7 @@
 安装完成后，先向我介绍一下内置 CLI 的核心能力与使用方式。
 ```
 
-首次使用时，Agent 会自动检测 Node.js 环境、安装 `@zhivita/cli`，并在浏览器拉起授权页绑定你的 `API Key for Agent`（尚未注册可先前往 [ZhiVita 在线工作台](https://aicc.zhivita.com/workbench) 开通）。
+首次使用时，Agent 会带你自动完成环境配置与浏览器授权，无需手动在终端敲命令。
 
 #### 1.2 用 npx 添加 Skill
 

@@ -43,7 +43,7 @@
     <rect x="226" y="42" width="32" height="20" rx="10" fill="#EEF4FF"/>
     <text x="242" y="56" text-anchor="middle" fill="#0A4DFB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">02</text>
     <text x="226" y="88" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="700">搭建与测试</text>
-    <text x="226" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">一句话极速建或定制</text>
+    <text x="226" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">一句话极速体验或定制</text>
     <text x="226" y="131" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">支持批量文本测试</text>
 
     <!-- 03 -->
