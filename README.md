@@ -8,9 +8,9 @@
 
 ---
 
-**ZhiVita Voice Agent** 让你的 AI 助手直接搭建并拨打真人级外呼语音 Agent。支持按你的业务需求自己写话术，草稿直接打到手机上试听对话，挂机自动出录音转写、意向判定与变量抽取。
+**ZhiVita Voice Agent** 将需求对齐、商业级话术生成与线上录音复盘，全部收进你的本地 Agent 里完成——草稿直呼手机，即可体验像金牌顾问一样的自然倾听、随时打断与高情商对话。
 
-不必在传统后台的表单和流程画布里来回切换——从需求对齐、文本测试、真机试听到录音复盘，全部在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 的同一个对话里完成。
+不必在传统后台的表单和流程画布里来回切换，从写需求、跑文本测试、真机试听到挂机复盘，全部在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 的对话里一气呵成。
 
 ---
 
