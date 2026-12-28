@@ -1,78 +1,87 @@
 ---
 name: zhivita-voice-agent-trial-call
-description: "ZhiVita Voice Agent 通话体验与复盘：负责基于最新编辑版本（不以已发布为前提）自动校验并合成固定话术音频、免短信一键拨打当前 API Key 绑定子账号手机号进行真机试听（zvt trial-call），以及挂机后查询通话记录（zvt call-record）、转译错误码、输出结构化复盘并衔接话术调优。当用户要求给自己打体验电话、真机试听某个语音 Agent、查看刚才那通体验电话的录音/转写/意向判定/变量抽取或做通话复盘时触发；不负责本地安装授权（走 zhivita-voice-agent-auth-cli）或新建/修改话术（走 zhivita-voice-agent-builder）。"
+description: "ZhiVita Voice Agent 通话试听（体验通话）与试听记录复盘：负责基于最新编辑版本（不以已发布为前提）自动校验并合成固定话术音频、免短信一键拨打当前 API Key 绑定手机号进行真机通话试听（zvt trial-call），以及挂机后拉取试听通话记录（zvt call-record）、转译限流/音频错误码、输出复盘结论并衔接 Badcase 修复或提交发布。当用户明确要求打电话到手机试听、发起体验通话、或查看刚打完的那通试听电话记录时触发；若用户要求「构建测试集对 Bot 做一轮模拟测试」或「在侧边栏网页做文本/在线语音测试」，应路由至 zhivita-voice-agent-builder。"
 ---
 
-# ZhiVita Voice Agent — 通话体验与复盘
+# ZhiVita Voice Agent — 通话试听（体验通话）与复盘
 
 > 前置条件：若本机尚未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
 
 ---
 
-## 1. 调用的接口与 CLI 命令一览
+## 1. 概念边界与接口清单
 
-| 环节 | CLI 命令 | 对应云端接口 | 用途 |
+### 1.1 先确认用户要的是「通话试听」还是「Bot 模拟测试」
+- **通话试听（本 Skill 负责）**：触发 `zvt trial-call --bot-id <bot_id>`，真实拨打当前账号绑定手机号，亲耳试听 TTS 音色、语速、随时打断与对话体感。
+  - 在 **体验功能流程** 中：创建体验 Bot 后直接进入本步试听，挂机后查通话记录；
+  - 在 **生产工作场景流程** 中：建议先在 [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md) 完成一轮 **Bot 批量模拟测试** 并优化通过后，再进入本步做上线前真机试听。
+- **Bot 模拟测试（转 [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md)）**：不打真机电话，由云端 Agent 构建测试集对 Bot 跑一轮模拟对话验证。若用户说“帮我构建测试集测一下 Bot”，切勿误调 `zvt trial-call`。
+- **侧边栏文本 / 在线语音测试**：通过 `zvt open-link --bot-id <bot_id>` 打开详情页网页，在页面内手动打字或用电脑麦克风在线测试。
+
+### 1.2 调用的 CLI 命令与云端接口
+
+| 环节 | CLI 命令 | 对应云端接口 | 用途与必填标识 |
 | --- | --- | --- | --- |
-| 一键发起体验通话 | `zvt trial-call --bot-id <bot_id>` | `zvt_trial_call` | 用最新编辑版本自动补齐音频，免短信直呼当前 Key 绑定手机号 |
-| 查询通话记录详情 | `zvt call-record --call-id <call_id> [--wait]` | `zvt_call_record` | 获取录音、逐轮转写、意向判定、变量抽取与通话小结（兼容异步生成） |
-| 打开测试记录详情页 | `zvt open-link --bot-id <bot_id> --tab test-records` | `zvt_open_link` | 需要用户在网页端回听录音或查阅历史多通测试记录时签发 60s 链接 |
+| 发起真机通话试听 | `zvt trial-call --bot-id <bot_id>` | `zvt_trial_call` | 用最新编辑版本自动补齐音频，免短信直呼当前 Key 绑定手机号（必传 `Bot ID`） |
+| 查询试听通话记录 | `zvt call-record --call-id <call_id> [--wait]` | `zvt_call_record` | 拉取录音、逐轮转写、意向判定、变量抽取与通话小结（必传 `通话记录 ID`） |
+| 打开测试记录详情页 | `zvt open-link --bot-id <bot_id> --tab test-records` | `zvt_open_link` | 签发 60 秒免登链接，在网页端在线回听录音或对照完整配置 |
 
 ---
 
-## 2. 发起一键体验通话（`zvt trial-call`）
+## 2. 发起通话试听（`zvt trial-call`）
 
 ### 2.1 执行命令与核心规则
 ```bash
 zvt trial-call --bot-id "<bot_id>"
 ```
-1. **无需等待审核发布**：体验通话统一使用该语音 Agent **最近提交的编辑版本（最新 `snapshot`）**，无论当前处于 `草稿`、`审核中`、`审核驳回` 还是 `已发布` 均可直接拨打。
-2. **自动音频补齐**：发起外呼前云端自动校验全部固定话术音频，未就绪项自动触发 TTS 合成并等待完成后再呼出（请求可能需要数秒至数十秒，属正常行为）。
-3. **被叫号码锁定**：仅免短信直呼当前 `API Key for Agent` 绑定的子账号手机号，**严禁接受或传递任意外部手机号参数**。
-4. **共享体验线路与限额**：与控制台 `通话体验` 共用默认体验线路（最高 30 并发）与单租户日限 30 通、单手机号日限 10 通、单通最长 5 分钟自动挂断风控。
-5. **受理后必做**：记录返回的 `call_id`、`masked_phone`、`snapshot_version` 与 `audio_synthesized`，提示用户注意接听来电，并告知「挂机后随时告诉我，我帮你拉取录音转写与意向抽取做复盘」。
+1. **无需等待审核发布**：统一采用该语音 Agent **最近提交的编辑版本（最新 `snapshot`）**，草稿、审核中、审核驳回、已发布任一状态均可直接试听。
+2. **自动音频补齐**：呼出前云端自动校验全部固定话术音频，未就绪项自动触发 TTS 合成并在完成后呼出（首次合成可能耗时数秒至数十秒，属正常现象）。
+3. **被叫号码锁定**：仅免短信直呼当前 `API Key for Agent` 绑定的子账号手机号，**严禁接受或传入任意外部手机号参数**。
+4. **共享体验线路与限额**：共用默认体验线路（最高 30 并发）及单企业日限 30 通、单手机号日限 10 通、单通最长 5 分钟自动挂断风控。
+5. **受理后提示**：向用户展示返回的 **`通话记录 ID`（`call_id`）**、`Bot ID` 与被叫脱敏号 `masked_phone`，提醒注意接听手机来电，并提示「挂机后告诉我一声，我帮你拉取这通电话的转写、意向与复盘」。
 
 ### 2.2 明确错误码转译（严禁假设或编造剩余配额）
 
 | 错误码 | 面向用户的明确解释与建议 |
 | --- | --- |
-| `PHONE_DAILY_LIMIT_EXCEEDED` | 当前绑定手机号今日体验次数已达 10 通上限，请明日再试（或在控制台分享二维码由同事扫码体验） |
+| `PHONE_DAILY_LIMIT_EXCEEDED` | 当前绑定手机号今日体验次数已达 10 通上限，请明日再试（或打开详情页分享二维码由同事扫码体验） |
 | `TENANT_DAILY_LIMIT_EXCEEDED` | 当前企业今日体验次数已达 30 通上限，请明日再试 |
 | `LINE_BUSY` | 平台默认体验线路当前并发已满，请稍候 1–2 分钟后重试 |
 | `PHONE_BLACKLISTED` | 当前绑定手机号命中黑名单或谢绝来电拦截，无法呼出 |
-| `AUDIO_SYNTHESIS_FAILED` | 固定话术音频自动合成失败，展示返回的失败项并引导重试 |
+| `AUDIO_SYNTHESIS_FAILED` | 固定话术音频自动合成失败，展示失败项并引导重试 |
 | `AUDIO_SYNTHESIS_TIMEOUT` | 固定话术音频自动合成超时，引导稍后重新触发一次 `zvt trial-call` |
 | `BOT_NOT_FOUND` / `ACCESS_DENIED` | 目标语音 Agent 不存在或当前账号无权限访问，请核对 `Bot ID` |
 | `SERVICE_UNAVAILABLE` | 外呼通道或上游服务暂时异常，请稍后重试 |
 
 ---
 
-## 3. 查询通话记录与复盘调优（`zvt call-record`）
+## 3. 查看通话记录与衔接 Badcase 修复 / 发布（`zvt call-record`）
 
-### 3.1 执行命令与异步状态处理
-用户挂机后要求查看结果、录音或复盘时执行（推荐带 `--wait` 自动等待异步生成）：
+### 3.1 拉取试听通话记录
+用户挂机后要求查看通话记录或复盘时执行（推荐加 `--wait` 自动等待挂机后的异步分析）：
 ```bash
 zvt call-record --call-id "<call_id>" --wait --timeout 60
 ```
 
-按返回的 `record_status` 精确反馈（**严禁在未生成完成时编造对话或意向**）：
-- **`calling`**：通话仍在进行中，尚未挂机；提示用户挂机后再查。
-- **`generating`**：刚挂机，录音、转写、意向判定与变量抽取正在异步生成中；可稍候再次执行 `zvt call-record --call-id <id> --wait`。
-- **`ready`**：已就绪，按固定结构向用户汇总复盘：
-  1. **通话概况**：接通状态（`call_result`）、通话时长（`duration_sec`）、被叫脱敏号（`masked_phone`）、起止时间；
-  2. **命中意向与抽取变量**：`intent_result` 与 `extracted_vars` 明细；
-  3. **对话小结与关键转写**：`summary` 及关键轮次 `transcript[]`（如需听原声，提供 `recording_url` 或通过 `zvt open-link --bot-id <id> --tab test-records` 打开页面回听）；
-  4. **可落地调优建议**：指出开场白节奏、异议应答、意向判定或变量抽取中的不足。
-- **`failed`**：明确告知失败原因（`error.message`）并建议重试或检查话术配置。
+按返回的 `record_status` 如实反馈（**严禁在未生成完成时编造对话内容或意向**）：
+- **`calling`**：通话仍在进行中，提示用户挂机后再查。
+- **`generating`**：刚挂机，录音、转写、意向判定与变量抽取正在异步生成中，稍候重查。
+- **`ready`**：已生成完成，按固定结构汇报：
+  1. **通话概况**：`通话记录 ID`（`call_id`）、接通状态（`call_result`）、时长（`duration_sec`）、被叫脱敏号、起止时间；
+  2. **意向与提取变量**：命中意向标签（`intent_result`）与变量抽取明细（`extracted_vars`）；
+  3. **对话小结与转写亮点/问题**：`summary` 与关键轮次 `transcript[]`（附 `recording_url` 或 `zvt open-link --bot-id <id> --tab test-records` 供回听原声）。
+- **`failed`**：告知可读失败原因（`error.message`）并建议重试。
 
-### 3.2 复盘后无缝回流调优
-当用户认可复盘建议并提出修改话术/流程/意向标签时，携带目标 `Bot ID` 与明确修改点转入 [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md) 执行续聊更新，更新完毕后可再次回到本 Skill 拨打新一轮体验电话验证。
+### 3.2 试听后的两条标准去向
+- **发现效果不佳（转 Badcase 定点修复）**：若试听中发现回答生硬、未按规则收尾或意向误判，携带本通 **`通话记录 ID`（`call_id`）+ `Bot ID` + 具体问题现象** 转入 [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md) 套用「模板 6：Badcase 定位与定点修复」直接修好并回归验证。
+- **试听满意（交由 Agent 提交发布上线）**：若试听效果符合预期，主动询问用户「试听没问题的话，需要我现在帮您把该 Bot 提交发布审核吗？」；用户确认后转入 [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md) 套用「模板 7：提交发布审核」，把提审需求直接发给云端 Agent 完成音频补齐与提交审核。
 
 ---
 
 ## 4. 自检出口
 
 回复前逐条核验（全部为 `True`）：
-- [ ] 发起体验通话时是否只传了 `--bot-id`（未试图传自定义手机号），且未要求用户先「提交发布」？
-- [ ] 遇到超限、繁忙、合成失败或服务异常时，是否准确转译了对应错误码且未编造剩余配额数字？
-- [ ] 查询通话记录返回 `calling` 或 `generating` 时，是否如实告知生成中而未编造转写/意向结果？
-- [ ] 是否未暴露内部工程术语，且回复中包含 `Bot ID` / `call_id` 与下一步入口？
+- [ ] 是否已确认用户意图确为「真机电话试听」而非「构建测试集跑模拟测试」？
+- [ ] 调用 `zvt trial-call` 时是否仅传了 `--bot-id`（未传自定义手机号），且未要求用户先提交发布？
+- [ ] 遇限流、繁忙或合成异常时是否准确转译错误码且未编造剩余配额；`calling / generating` 时是否未编造通话结果？
+- [ ] 汇报中是否清晰给出了 `Bot ID` 与 `通话记录 ID`（`call_id`），并在发现问题时引导携带这两个 ID 进入 Badcase 修复？

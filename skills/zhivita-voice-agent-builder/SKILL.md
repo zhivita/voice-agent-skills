@@ -1,90 +1,180 @@
 ---
 name: zhivita-voice-agent-builder
-description: "ZhiVita Voice Agent 新建、外呼需求编写与话术调优：负责新建语音 Agent（极速体验与专业定制双模式）、编写与校验标准外呼需求（agent_requirement_spec.json v1.0）、调用云端 Agent 接口与提示词模板、多轮会话续聊、轮次历史查询（zvt agent turns）与进度查询、签发 60 秒授权链接打开详情页，以及传达发布审核红线。当用户要求新建/搭建/修改/优化语音 Agent（Bot）、编写外呼需求、续聊历史工作台会话、查询某会话的最近轮次历史或打开 Agent 详情页时触发；不负责本地 CLI 安装授权（走 zhivita-voice-agent-auth-cli）或拨打体验电话（走 zhivita-voice-agent-trial-call）。"
+description: "ZhiVita Voice Agent 全生命周期任务执行（新建、调整、批量模拟测试、通话记录分析、Badcase 修复、提交发布审核与详情页免登卡片）：负责双路径推荐流程（体验功能 vs 生产工作场景）、基于完整需求模板编写与校验外呼需求（agent_requirement_spec.json v1.0）、调用云端 Agent 执行 7 大核心场景的标准提示词模板、多轮会话续聊与轮次历史核查（zvt agent turns），以及签发 60 秒免登链接打开 Bot 详情页（查看完整配置、侧边栏文本测试与在线语音测试）。当用户要求新建/修改 Bot、构建测试集对 Bot 做批量模拟测试、按通话记录 ID 排查问题通话、修复 Badcase、提交发布审核或打开 Bot 详情页时触发；真机电话试听走 zhivita-voice-agent-trial-call。"
 ---
 
-# ZhiVita Voice Agent — 新建与调优语音 Agent
+# ZhiVita Voice Agent — 新建、模拟测试、Badcase 修复与详情页协同
 
-> 前置条件：若本机尚未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
+> 前置条件：若本机未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
 
 ---
 
-## 1. 调用的接口与 CLI 命令一览
+## 1. 接口清单与关键概念边界
 
-本 Skill 调度以下 **5 个云端接口**（由 `zvt` CLI 统一封装调用）：
+### 1.1 调用的 CLI 命令与云端接口
 
-| 环节 | CLI 命令 | 对应云端接口 | 用途 |
+| 环节 | CLI 命令 | 对应云端接口 | 用途与必填标识 |
 | --- | --- | --- | --- |
-| 查历史会话 | `zvt agent sessions [--limit 10]` | `zvt_agent_sessions` | 跨窗口续聊前列出当前子账号有权限的最近会话摘要 |
-| 提交搭建/调优 | `zvt agent send [参数] --wait` | `zvt_agent_send` | 发起新建语音 Agent 或在已有 `session_id` 上继续调优（自动携带幂等键） |
-| 查询进度/结果 | `zvt agent result --session-id <id> [--turn-id <tid>]` | `zvt_agent_result` | 等待超时后继续查轮次状态（`queued / running / needs_input / succeeded / failed`） |
-| 查轮次历史 | `zvt agent turns --session-id <id> --limit <n>` | `zvt_agent_turns` | 只读枚举指定会话最近 `n` 条轮次历史（按时间倒序含 `turn_id`、`created_at`、`user_message`、`agent_message`，各自 ≤40 字），用于核查 `latest_turn_id` 或单轮返回异常 |
-| 打开详情页 | `zvt open-link --bot-id <id> [--tab <tab>]` | `zvt_open_link` | 签发 60 秒单次免登链接，打开语音 Agent 详情页查看配置或提交发布 |
+| 查历史会话 | `zvt agent sessions [--limit 10]` | `zvt_agent_sessions` | 续聊前列出当前子账号有权限的最近工作台会话摘要 |
+| 提交云端 Agent 任务 | `zvt agent send [参数] --wait` | `zvt_agent_send` | 统一承载 **Bot 新建、Bot 调整、Bot 批量模拟测试、通话记录诊断、Badcase 修复、提交发布审核** |
+| 查单轮进度/结果 | `zvt agent result --session-id <id> [--turn-id <tid>]` | `zvt_agent_result` | 等待超时后继续查轮次状态（`queued / running / needs_input / succeeded / failed`） |
+| 查会话轮次历史 | `zvt agent turns --session-id <id> --limit <n>` | `zvt_agent_turns` | 只读枚举最近 `n` 轮的 `turn_id / created_at / user_message / agent_message`（各 ≤40 字） |
+| 获取详情页免登卡片 | `zvt open-link --bot-id <id> [--tab <tab>]` | `zvt_open_link` | 签发 60 秒单次免登链接，在侧边栏/浏览器查看完整配置、维护知识库、做文本测试或在线语音测试 |
+
+### 1.2 严格区分「Bot 模拟测试」「通话试听」与「侧边栏页面测试」
+- **Bot 模拟测试（测试，本 Skill 负责）**：不打真机电话；通过 `zvt agent send` 指示云端 Agent 为指定 `Bot ID` 构建多场景测试集，对 Bot 批量跑一轮模拟对话测试并输出评估报告。
+- **通话试听（试听 / 体验通话，转 [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md)）**：执行 `zvt trial-call --bot-id <id>`，用最新编辑版本真实拨打当前账号绑定手机号亲耳试听。
+- **详情页侧边栏测试（本 Skill §5 负责）**：执行 `zvt open-link --bot-id <id>` 打开 Bot 详情页卡片，用户在页面内查看完整 6 项配置、手动做单轮**文本测试**或用电脑麦克风做**在线语音测试**。
 
 ---
 
-## 2. 模式分流与调用提示词模板
+## 2. 两条推荐操作流程（按用户场景严格编排）
 
-### 模式 A：极速体验（用户只给一句话、想快速出可试听版本）
-无需让用户填长表单，直接按以下**固定提示词模板**拼接并调用 `zvt agent send --wait`：
+### 流程 A：体验功能场景（快速尝鲜，3 步闭环）
+1. **创建体验 Bot**：用下方「模板 1」一句话请求云端 Agent 免确认快速生成体验 Bot，拿到 `Bot ID` 与 `session_id`；
+2. **通话试听**：立即转入 [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md) 执行 `zvt trial-call --bot-id <bot_id>` 拨打绑定手机试听；
+3. **查看通话记录**：挂机后执行 `zvt call-record --call-id <call_id> --wait` 查看录音、转写与意向抽取。
 
-```bash
-zvt agent send --wait "<用户一句话需求（行业/场景/核心卖点）> 请参照以上业务要求，自行补足业务细节，快速搭建一个可直接体验的语音 Agent，过程中无需向我确认，直接完成搭建。"
+### 流程 B：生产工作场景（正式业务投产，5 步高可靠闭环）
+1. **基于需求模板填写完整内容**：先读取 [`references/outbound-requirement-authoring.md`](references/outbound-requirement-authoring.md) 并结合第 3 节完整需求结构引导用户补齐业务细节——**明确告知用户：流程、红线、异议口径、意向判据和变量写得越完整，生成的 Bot 越可靠**；
+2. **生成生产级 Bot**：校验 `agent_requirement_spec.json` 无误后，用「模板 2」连同业务附件提交云端生成 Bot；
+3. **做一批 Bot 模拟测试与调优**：用「模板 4」让云端 Agent 构建多路径测试集对 Bot 跑一轮模拟测试验证；若发现未达预期或 Badcase，用「模板 3 / 模板 6」在同会话内迭代修复直至测试通过；
+4. **真机通话试听**：测试优化通过后，转入 [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md) 执行 `zvt trial-call` 真机确认音色、语速与打断体感；
+5. **提交发布上线**：试听满意并经用户明确确认后，用「模板 7」把发布需求直接发给云端 Agent，由云端 Agent 自动补齐全部固定话术音频并提交至平台人工审核。
+
+---
+
+## 3. 生产工作场景：完整外呼需求结构模板（`agent_requirement_spec.json`）
+
+> 字段级业务作用与禁止项详见 [`references/outbound-requirement-authoring.md`](references/outbound-requirement-authoring.md)；仓库 `examples/` 下亦提供汽车保养、教培回访、零售调研 3 份完整可运行样例。**注意：原始参考文档/FAQ 附件严禁写入 JSON，统一用 `--file` 独立透传。**
+
+```json
+{
+  "schemaVersion": "1.0",
+  "basicInfo": {
+    "industry": "教育培训",
+    "sceneType": "线索清洗",
+    "background": "青苗少儿编程课程顾问，致电刚领完免费体验课资料包的家长，确认孩子年龄段并邀约周末线上 1 对 1 试听课时段。",
+    "goal": "确认孩子当前年级并敲定本周六或周日的线上试听课具体时段，家长明确给出时段即算达成；次要目标为确认是否添加助教微信收课前链接。"
+  },
+  "businessRequirements": {
+    "flow": "1. 开场自报青苗编程课程顾问身份，核对家长称呼与刚领取的体验课权益。\n2. 询问孩子目前几年级及此前是否接触过编程，匹配对应难度班型。\n3. 介绍 40 分钟免费线上真人试听课亮点，邀约本周六或周日上午/下午时段。\n4. 若家长顾虑时间不确定或问后续收费，按口径简明解答并引导先预约免费试听或加微信发课表。\n5. 复述确认的试听时段与课前提醒事项，礼貌收尾。",
+    "rulesAndSpecial": "1. 合规红线：严禁承诺保过竞赛奖项，严禁虚构限时涨价逼单。\n2. 拒绝退出：家长明确表示不需要时，最多礼貌补充一次免费测评权益；二次拒绝立即致歉挂断。\n3. 特殊语境：家长开会/开车忙碌时立即致歉并询问方便回电时段后挂断；质疑号码来源时说明因刚在活动页领取编程资料包而做课前确认；无应答最多追问 2 次后礼貌挂断；要求转人工时记录诉求告知专属班主任回电。\n4. 能力边界：具体长期课包折扣以试听后测评方案为准，通话中不编造具体底价。",
+    "knowledge": "1. 问：试听课收费吗？答：首节 40 分钟 1 对 1 真人在线试听完全免费，不绑卡不扣费。\n2. 问：用平板能上课吗？答：支持电脑或 iPad 上课，课前助教会协助调试好环境。",
+    "expression": {
+      "personaTone": "亲切顾问",
+      "proactiveLevel": "适度引导",
+      "extraTone": "尊称家长为「您」，语速适中自然，每轮只问一个核心问题，避免长篇背诵"
+    }
+  },
+  "callbackRequirements": {
+    "intentTags": [
+      { "label": "A(高意向)", "condition": "家长明确同意参加试听课并确认了具体日期或上下午时段" },
+      { "label": "B(中意向)", "condition": "家长有试听兴趣或同意加微信看课表，但具体上课时间待定" },
+      { "label": "C(无意向)", "condition": "家长明确拒绝试听、孩子年龄不符或要求不再致电" },
+      { "label": "D(未接通)", "condition": "无人接听、忙音、拒接或线路未接通" },
+      { "label": "E(停机空号)", "condition": "空号、停机、关机或号码状态异常" },
+      { "label": "F(语音助手)", "condition": "命中运营商秘书台、来电提醒或AI代接语音信箱" }
+    ],
+    "presetVariables": [
+      { "name": "家长称呼", "desc": "外呼名单中的家长姓氏称呼，用于开场白核身", "example": "王女士" },
+      { "name": "领取渠道", "desc": "家长领取资料包的活动名称，用于说明来电事由", "example": "少儿逻辑思维体验营" }
+    ],
+    "extractVariables": [
+      { "name": "孩子年级", "desc": "通话中家长透露的孩子当前年龄或就读年级，未提及留空" },
+      { "name": "预约试听时段", "desc": "家长明确确认的试听日期与具体时段，未确认留空" },
+      { "name": "未预约原因", "desc": "家长未确认试听时的核心顾虑或期望回电时间，无则留空" }
+    ]
+  }
+}
 ```
 
-### 模式 B：专业定制（用于正式外呼、需求复杂、或用户提供了资料/附件）
-1. **必读外呼需求编写指南**：[`references/outbound-requirement-authoring.md`](references/outbound-requirement-authoring.md)（详述 `agent_requirement_spec.json` v1.0 每个字段的真实外呼业务作用、必填约束、枚举与高质量写法）。
-2. 结合用户业务诉求补齐关键信息，生成合法的 `agent_requirement_spec.json` 文件（**原始参考附件严禁写入 JSON，单独通过 `--file` 透传**）。
-3. **固定调用提示词与提交命令**：`zvt agent send --spec` 已内置 6 类 Schema + 3 项唯一性校验（无需本机 Python）；未传 `--message` 时自动附带标准触发提示词 `请参照附件中的完整需求，搭建一个可测试的语音 Agent。`：
-   ```bash
-   zvt agent send \
-     --spec "<spec.json 绝对路径>" \
-     [--file "<原始业务附件绝对路径>"] \
-     --message "请参照附件中的完整需求，搭建一个可测试的语音 Agent。" \
-     --wait
-   ```
-   - 若返回 `SPEC_VALIDATION_FAILED`（退出码 `2`），按 `details[]` 中的 `[字段路径]` 报错逐条定点修复（最多修 5 次）再重提；如需离线预检且本机有 Python，也可用 `scripts/validate_requirement_spec.py`。
+---
 
-### 模式 C：修改 / 调优既有语音 Agent（或根据体验通话复盘优化）
-1. 若不知道历史 `session_id`，先执行 `zvt agent sessions` 找到目标会话。
-2. 编写**明确、可执行的调优提示词**（写清目标 `Bot ID` + 要改的具体模块 + 期望效果，避免空泛描述），示例：
-   ```bash
-   zvt agent send --session-id "<session_id>" --wait \
-     "针对 Bot <bot_id> 做如下调整：1. 开场白缩短到 15 字以内，直接报品牌和来意；2. 客户问价格时先报活动价再追问微信号；3. 意向标签新增「需要晚点回拨」。修改后直接更新版本。"
-   ```
+## 4. 七大核心场景：向云端 Agent 发起请求的提示词模板（`zvt agent send`）
+
+### 模板 1：创建体验 Bot（体验流程第 1 步，一句话免确认直建）
+```bash
+zvt agent send --wait \
+  "【业务需求】汽车品牌售后服务中心致电满 6 个月未保养的老车主，提醒常规保养并邀约本周末到店时段，老车主享免费全车检测。请参照以上业务要求，自行补足业务细节，快速搭建一个可直接体验的语音 Agent，过程中无需向我确认，直接完成搭建并返回 Bot ID。"
+```
+
+### 模板 2：创建生产级 Bot（生产流程第 2 步，结构化需求 + 可选附件）
+`zvt agent send --spec` 内置 6 类 Schema + 3 项唯一性校验（若报 `SPEC_VALIDATION_FAILED` 退出码 `2`，按 `[字段路径]` 定点修复后再提）：
+```bash
+zvt agent send \
+  --spec "<spec.json 绝对路径>" \
+  [--file "<产品手册或FAQ附件绝对路径>"] \
+  --message "请参照附件中的完整需求，搭建一个可测试的语音 Agent。" \
+  --wait
+```
+
+### 模板 3：Bot 调整 / 话术与配置修改（须明确携带 `Bot ID`）
+优先通过 `--session-id` 复用原会话（未知时先调 `zvt agent sessions` 查找）：
+```bash
+zvt agent send --session-id "<session_id>" --wait \
+  "请对语音 Agent（Bot ID：<bot_id>）执行以下调整并更新版本：
+1. 【修改模块】<如：开场白 / 主流程 / 异议问答 / TTS音色 / 意向标签 / 提取变量>
+2. 【具体改动】<如：开场白缩短到 18 字以内；客户询问价格时先说明首节免费体验再追问方便时段；音色切换为自然亲切顾问女声>
+3. 【保持不变】其余流程、合规红线与已有知识库保持不变。完成后请返回更新结果与详情页信息。"
+```
+
+### 模板 4：Bot 批量模拟测试（生产流程第 3 步：构建测试集跑一轮测试验证，须带 `Bot ID`）
+当用户要求“测一下 Bot / 跑一轮模拟测试 / 验证话术逻辑”时调用（**注意：这是云端构建测试集跑模拟对话，不是 `trial-call` 打手机**）：
+```bash
+zvt agent send [--session-id "<session_id>"] --wait \
+  "请为语音 Agent（Bot ID：<bot_id>）构建一套覆盖核心业务路径的模拟测试集，并执行一轮完整的批量模拟测试与效果评估：
+1. 【测试集覆盖场景】至少包含：① 客户配合并达成目标（高意向）；② 客户提出高频异议/追问知识库后转化或待定（中意向）；③ 客户明确拒绝或要求不再致电（无意向礼貌挂断）；④ 客户正忙/开车/无应答等特殊边界场景。
+2. 【输出要求】跑完本轮测试后，请汇总总用例数、通过率、意向标签与提取变量是否符合预期，并列出未通过或表现生硬的用例及优化建议。"
+```
+
+### 模板 5：通话记录深度查询与诊断（须携带 `通话记录 ID`，建议附 `Bot ID`）
+> 注：刚通过本机 `zvt trial-call` 打完的试听电话，优先直接用 `zvt call-record --call-id <call_id> --wait` 秒级拉取；若用户给出任意测试/外呼 `通话记录 ID` 要求查详情或排查为什么效果不好，使用本模板交云端 Agent 深度分析：
+```bash
+zvt agent send [--session-id "<session_id>"] --wait \
+  "请查询并分析通话记录（通话记录 ID：<call_id>，关联 Bot ID：<bot_id，若已知>）：
+1. 拉取该通电话的逐轮对话转写、命中意向标签、变量抽取结果与关键节点耗时；
+2. 结合当前话术配置，诊断客户关注点或体验不佳的具体轮次与根因（如：话术抢话/冗长、知识未命中、意图识别偏差、意向规则误判等），并给出具体修改建议。"
+```
+
+### 模板 6：Badcase 定位与定点修复（须携带问题 `通话记录 ID` + `Bot ID` + 问题现象）
+当用户反馈某通电话效果不好并要求直接修好时（若用户未给 `通话记录 ID` 或 `Bot ID`，先主动向用户索取）：
+```bash
+zvt agent send [--session-id "<session_id>"] --wait \
+  "请针对语音 Agent（Bot ID：<bot_id>）在通话记录（通话记录 ID：<call_id>）中出现的 Badcase 完成定位、修复与回归验证：
+1. 【用户反馈问题】<如：第 3 轮客户明确说正在开车不方便，机器人没有立即致歉收尾，仍在继续推销活动>
+2. 【执行要求】先调取该通通话记录与当前话术/意向配置定位根因，定点修复对应提示词、规则或知识口径并导入新版本（避免破坏其他正常主流程）；
+3. 【回归验证】修复后请复刻该 Badcase 对话路径跑一次模拟回归验证，确认问题已消除并返回修复前后对比。"
+```
+
+### 模板 7：提交发布审核（生产流程第 5 步，须经用户明确确认并带 `Bot ID` 独立发送）
+新建和调优默认均停留在 `草稿` 状态。**仅当用户明确表达“提交发布 / 提交审核 / 可以发布了”时**，才单独发送本条提审请求交由云端 Agent 操作（自动检查补齐固定话术音频并流转至 `审核中`）：
+```bash
+zvt agent send [--session-id "<session_id>"] --wait \
+  "请将语音 Agent（Bot ID：<bot_id>）正式提交发布审核，自动检查并补齐全部固定话术音频，提交完成后返回当前审核状态。"
+```
 
 ---
 
-## 3. 会话续聊、超时与状态处理硬规则
+## 5. 会话状态守卫、Bot 详情页卡片与发布审核红线
 
-1. **防误建硬约束**：传入 `--session-id` 若返回 `SESSION_NOT_FOUND`、`ACCESS_DENIED` 或 `SESSION_CLOSED`（退出码 `3/4`），必须立即停止并告知原因，**严禁静默省略 `--session-id` 另建新会话**。
-2. **会话忙碌**：返回 `SESSION_BUSY` 时，读取返回的 `active_turn_id` 改用 `zvt agent result` 等待，不重复提交。
-3. **等待超时续查**：`zvt agent send --wait` 返回退出码 `124`（仍在 `running`）时，用 `zvt agent result --session-id <id> --turn-id <tid>` 续查，**禁止重复执行 `send`**。
-4. **追问与失败**：`status = "needs_input"` 时原样转达 `question`，拿到用户答复后发回同一 `session_id`；`status = "failed"` 时展示可读 `error.message`。
-5. **轮次历史查询与异常核查**：当用户需要回顾某会话最近几轮对话，或发现 `latest_turn_id` / 单轮结果与预期不符时，调用 `zvt agent turns --session-id <id> --limit <n>`（只读，按时间倒序返回 `turn_id`、`created_at`、`user_message`、`agent_message`，各自 ≤40 字）；如需某轮完整正文，再拿目标 `turn_id` 调 `zvt agent result`。若返回 `SESSION_NOT_FOUND` / `ACCESS_DENIED` / `INVALID_ARGUMENT`，直接如实转达错误码，不误判为空会话。
-
----
-
-## 4. 打开详情页（60 秒免登链接）与发布审核红线
-
-### 4.1 60 秒授权链接三级打开策略
-搭建或调优成功后，执行 `zvt open-link --bot-id <bot_id>` 获取 60 秒单次免登链接，按以下顺序打开：
-1. **优先**：若当前工具环境支持直接打开**常规内置浏览器网页 Tab（带地址栏、支持同域 Cookie 持久化）**，直接打开该链接完成静默登录；
-2. **禁止**：严禁使用隔离预览容器（如 `artifact-preview` / `preview`）打开登录链接；
-3. **降级**：若禁止自动打开常规网页 Tab，在回复中输出标准 Markdown 超链接供用户点击打开（核销后种下同域持久 Cookie，后续同域免登）。
-
-### 4.2 发布审核红线与体验衔接
-- **体验衔接**：搭建完成后主动提示用户「可以直接让我拨打一通体验电话到你绑定的手机号试听效果」，用户同意后转入 [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md)。
-- **发布审核红线**：体验通话使用最新编辑版本、不以发布为前提；但**正式批量外呼必须先在详情页点击「提交发布」并经平台人工审核通过**。处于 `审核中` 时配置锁定，修改前须先在详情页 `撤回审核`。严禁宣称「免审直发 / 提交即已上线」。
+1. **会话续聊守卫**：传 `--session-id` 返回 `SESSION_NOT_FOUND / ACCESS_DENIED / SESSION_CLOSED` 时立即停止并如实报错，**严禁静默省略 `--session-id` 另建新会话**；返回 `SESSION_BUSY` 时按 `active_turn_id` 调 `zvt agent result` 等待；`--wait` 超时（退出码 `124`）时用 `zvt agent result` 续查，禁止重复 `send`；轮次异常时用 `zvt agent turns --session-id <id> --limit <n>` 只读核查。
+2. **获取 Bot 详情页卡片（`zvt open-link` 60 秒免登三级策略）**：
+   - 执行 `zvt open-link --bot-id <bot_id> [--tab <tab>]` 获取 60 秒单次免登链接，明确告知用户点开后可在侧边栏/网页中**查看完整 6 项配置、维护知识库、手动做文本测试或在线实时语音测试**；
+   - **优先**用带地址栏、共享同域 Cookie 的常规内置浏览器网页 Tab 直接打开；**严禁**使用 `artifact-preview` / `preview` 隔离预览容器；不支持自动开常规 Tab 时输出标准 Markdown 超链接供用户点击。
+3. **发布审核标准动作与红线**：
+   - 模拟测试与通话试听均使用最新编辑版本，无需先发布；
+   - **标准发布动作**：正式批量外呼前，须经用户明确确认后通过 `zvt agent send`（模板 7）将提审需求发给云端 Agent 操作，等待平台人工审核通过后生效为线上版本（未获用户明确指令前严禁擅自自动提审；`审核中` 配置锁定，如需修改须先撤回审核；严禁宣称「免审直发 / 提交即已上线」）。
 
 ---
 
-## 5. 输出契约与自检出口
+## 6. 输出契约与自检出口
 
-每次完成搭建或调优，回复固定包含：**执行结论**、`session_id`、`Bot ID`、**详情页入口与下一步建议（体验通话 / 提交发布）**。
+每次回复固定包含：**执行结论**、**关键标识（`session_id` / `Bot ID` / `通话记录 ID`）**、**按当前所处流程（体验流程 / 生产流程）推荐的下一步动作**。
 
 回复前逐条核验（全部为 `True`）：
-- [ ] 专业定制时是否先读取了 `references/outbound-requirement-authoring.md`、通过了 6 类 Schema 校验，且未把附件写入 JSON？
-- [ ] 调用 `zvt agent send` 时是否使用了对应的极速/专业/调优提示词，且在传错 `session_id` 时未静默新建会话？
-- [ ] 打开详情页是否走 `zvt open-link` 60 秒链接且**未调用** `artifact-preview` / `preview` 隔离容器？
-- [ ] 是否未宣称「免审直发 / 提交即已上线」，且未暴露内部工程术语？
+- [ ] 是否准确区分了「Bot 模拟测试（构建测试集跑验证）」与「通话试听（`zvt trial-call` 打手机）」，未将两者混淆？
+- [ ] 生产场景新建时是否引导用户按完整需求模板填写（提示越完整越可靠）、通过了 6 类校验且未将附件写入 JSON？
+- [ ] 调整 Bot、模拟测试、查问题通话或修 Badcase 时，是否在请求中明确携带了 `Bot ID` / `通话记录 ID`（缺失时先向用户确认或从会话上下文提取）并套用了对应场景提示词模板？
+- [ ] 提交发布时是否已获用户明确指令并采用「模板 7」发给云端 Agent 执行（未要求用户手动找按钮，也未擅自提审或宣称「免审直发」）？
+- [ ] 打开详情页是否走 `zvt open-link` 60s 链接（禁用 `preview` 隔离容器），且未暴露内部工程代号？
