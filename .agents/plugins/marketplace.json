@@ -1,0 +1,17 @@
+{
+  "name": "zhivita-voice-agent-skills",
+  "owner": {
+    "name": "ZhiVita",
+    "url": "https://github.com/zhivita"
+  },
+  "plugins": [
+    {
+      "name": "zhivita-voice-agent",
+      "description": "Build, test-call, and iterate AI outbound voice agents via @zhivita/cli.",
+      "source": {
+        "source": "local",
+        "path": "./"
+      }
+    }
+  ]
+}

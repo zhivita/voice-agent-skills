@@ -1,0 +1,11 @@
+{
+  "name": "zhivita-voice-agent",
+  "version": "1.0.1",
+  "description": "ZhiVita Voice Agent skills for building, test-calling, and iterating AI outbound voice agents via @zhivita/cli.",
+  "author": {
+    "name": "ZhiVita",
+    "url": "https://aicc.zhivita.com/workbench"
+  },
+  "license": "Apache-2.0",
+  "skills": "./skills"
+}

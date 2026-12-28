@@ -1,0 +1,24 @@
+{
+  "name": "zhivita-voice-agent-skills",
+  "owner": {
+    "name": "ZhiVita",
+    "url": "https://github.com/zhivita"
+  },
+  "metadata": {
+    "description": "Official ZhiVita Voice Agent skill suite via @zhivita/cli.",
+    "version": "1.0.1"
+  },
+  "plugins": [
+    {
+      "name": "zhivita-voice-agent",
+      "description": "Build, test-call, and iterate AI outbound voice agents directly from Cursor.",
+      "source": "./",
+      "skills": [
+        "./skills/zhivita-voice-agent-startup",
+        "./skills/zhivita-voice-agent-auth-cli",
+        "./skills/zhivita-voice-agent-builder",
+        "./skills/zhivita-voice-agent-trial-call"
+      ]
+    }
+  ]
+}
