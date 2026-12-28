@@ -5,9 +5,9 @@
 <a href="#1-安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
 
 <p>
-  <a href="https://aicc.zhivita.com/workbench"><img alt="进入在线工作台" src="./assets/btn-workbench.svg" height="38" /></a>
-  &nbsp;&nbsp;
-  <a href="#1-安装"><img alt="快速安装指南" src="./assets/btn-install.svg" height="38" /></a>
+  <a href="https://aicc.zhivita.com/workbench"><img alt="进入在线工作台" src="./assets/link-workbench.svg" height="28" /></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="#1-安装"><img alt="快速安装指南" src="./assets/link-install.svg" height="28" /></a>
 </p>
 
 </div>
