@@ -2,7 +2,7 @@
 
 <a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent Skills" src="./assets/hero-light.svg" width="100%" /></a>
 
-<a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent Use Case — 30s Loop" src="./assets/usecase-light.svg" width="100%" /></a>
+<a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v2.svg" width="100%" /></a>
 
 <p>
   <a href="#30-秒快速安装">快速安装</a> · <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a> · <a href="https://www.npmjs.com/package/@zhivita/cli">@zhivita/cli</a>
