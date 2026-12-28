@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" viewBox="0 0 150 36" fill="none">
+  <rect x="0.5" y="0.5" width="149" height="35" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <rect x="17" y="11.5" width="13" height="12" rx="2.5" stroke="#0A4DFB" stroke-width="1.35"/>
+  <line x1="17" y1="15.5" x2="30" y2="15.5" stroke="#0A4DFB" stroke-width="1.25"/>
+  <text x="38" y="22.5" fill="#0F172A" font-family="'PingFang SC', 'SF Pro Text', 'Inter', -apple-system, sans-serif" font-size="13" font-weight="500" letter-spacing="0.3">进入在线工作台</text>
+</svg>
