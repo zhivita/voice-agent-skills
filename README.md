@@ -5,7 +5,7 @@
 <a href="#30-秒快速安装"><img alt="ZhiVita Voice Agent 汽车售后保养邀约示例" src="./assets/usecase-v3.svg" width="100%" /></a>
 
 <p>
-  <a href="#30-秒快速安装">快速安装</a> · <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a> · <a href="https://www.npmjs.com/package/@zhivita/cli">@zhivita/cli</a>
+  <a href="https://aicc.zhivita.com/workbench">在线工作台</a> · <a href="#30-秒快速安装">快速安装</a> · <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a> · <a href="https://www.npmjs.com/package/@zhivita/cli">@zhivita/cli</a>
 </p>
 
 </div>
@@ -72,6 +72,8 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 zvt auth login --gui
 zvt auth status
 ```
+
+> 尚未注册？先前往 [ZhiVita 在线工作台](https://aicc.zhivita.com/workbench) 注册账号并获取 `API Key for Agent`。
 
 ---
 
