@@ -31,6 +31,9 @@
     <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#0F172A" fill-opacity="0.06"/>
     </pattern>
+    <filter id="cta-sh" x="302" y="196" width="356" height="68" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#0F172A" flood-opacity="0.07"/>
+    </filter>
   </defs>
 
   <rect width="960" height="336" rx="20" fill="url(#bg-l)"/>
@@ -40,7 +43,7 @@
   <rect width="960" height="336" rx="20" fill="url(#dots)"/>
   <rect x="0.5" y="0.5" width="959" height="335" rx="19.5" stroke="#E2E8F0"/>
 
-  <!-- Level 0: Borderless Brand Lockup (clean, zero competing box, aligned at y=52) -->
+  <!-- Level 0: Borderless Brand Lockup -->
   <g transform="translate(388, 39) scale(0.26)">
     <polygon points="27.5,20 63,20 68.5,31.3 33,31.3" fill="url(#zv-top)"/>
     <polygon points="68.5,31.3 83.5,31.3 55.2,60.5 50,50" fill="#0558FA"/>
@@ -51,14 +54,16 @@
   <line x1="477" y1="45" x2="477" y2="59" stroke="#CBD5E1"/>
   <text x="488" y="57" fill="#64748B" font-family="'SF Pro Text', 'PingFang SC', 'Inter', -apple-system, sans-serif" font-size="13" font-weight="400">Agentlab·一知</text>
 
-  <!-- Level 1 (Primary Visual Anchor): Two-line Headline -->
+  <!-- Level 1: Two-line Headline -->
   <text x="480" y="122" text-anchor="middle" fill="#0F172A" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">一句话搭建外呼语音 Agent</text>
   <text x="480" y="172" text-anchor="middle" fill="url(#title-grad)" font-family="'PingFang SC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="38" font-weight="700" letter-spacing="-0.6">30 秒打到手机真机试听</text>
 
-  <!-- Level 2 (Secondary): Soft Ice-Blue Tinted Pill (calm, distinct, zero loud glare) -->
-  <rect x="322" y="206" width="316" height="40" rx="20" fill="#EEF4FF" stroke="#BFDBFE"/>
-  <text x="480" y="231" text-anchor="middle" fill="#1E40AF" font-family="'PingFang SC', 'SF Pro Text', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="500" letter-spacing="0.4">发一句话给 Agent，立刻试听体验  →</text>
+  <!-- Level 2: Plan A — Pure Floating White Pill (zero extra blue) -->
+  <g filter="url(#cta-sh)">
+    <rect x="322" y="206" width="316" height="40" rx="20" fill="#FFFFFF" fill-opacity="0.95" stroke="#E2E8F0"/>
+  </g>
+  <text x="480" y="231" text-anchor="middle" fill="#1E293B" font-family="'PingFang SC', 'SF Pro Text', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="500" letter-spacing="0.4">发一句话给 Agent，立刻试听体验 <tspan fill="#64748B"> →</tspan></text>
 
-  <!-- Level 3 (Tertiary Whisper): Borderless muted trust line -->
+  <!-- Level 3: Muted Trust Whisper -->
   <text x="480" y="294" text-anchor="middle" fill="#94A3B8" font-family="'PingFang SC', 'SF Pro Text', 'Inter', -apple-system, sans-serif" font-size="12" font-weight="400" letter-spacing="0.4">10 分钟完成话术 · &lt;1s 全双工响应 · 毫秒级语义打断 · 30 亿+ 行业语料 · 凭据本地加密</text>
 </svg>
