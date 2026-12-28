@@ -52,16 +52,38 @@ jobs:
               if not desc_m:
                   errors.append(f"Missing 'description' in {skill_md}")
 
-          # 2. Check .claude-plugin/marketplace.json
-          mp = Path(".claude-plugin/marketplace.json")
-          if not mp.exists():
-              errors.append("Missing .claude-plugin/marketplace.json")
-          else:
+          # 2. Check all plugin manifests
+          for mp_str in [
+              ".claude-plugin/marketplace.json",
+              ".cursor-plugin/plugin.json",
+              ".cursor-plugin/marketplace.json",
+              ".codex-plugin/plugin.json",
+              ".agents/plugins/marketplace.json",
+              ".codebuddy-plugin/plugin.json",
+              ".codebuddy-plugin/marketplace.json",
+          ]:
+              mp = Path(mp_str)
+              if not mp.exists():
+                  errors.append(f"Missing {mp_str}")
+                  continue
               data = json.loads(mp.read_text(encoding="utf-8"))
               for plugin in data.get("plugins", []):
-                  for s in plugin.get("skills", []):
+                  for s in plugin.get("skills", []) if isinstance(plugin.get("skills"), list) else []:
                       if not (Path(s) / "SKILL.md").exists():
-                          errors.append(f"marketplace.json references missing skill: {s}")
+                          errors.append(f"{mp_str} references missing skill: {s}")
+
+          # 3. Check README local images exist and SVGs are valid XML
+          import xml.etree.ElementTree as ET
+          readme = Path("README.md").read_text(encoding="utf-8")
+          for src in re.findall(r'src="(\./[^"]+)"', readme):
+              img_path = Path(src.split("?")[0])
+              if not img_path.exists():
+                  errors.append(f"README.md references missing asset: {src}")
+              elif img_path.suffix == ".svg":
+                  try:
+                      ET.parse(img_path)
+                  except Exception as e:
+                      errors.append(f"Invalid SVG XML in {img_path}: {e}")
 
           if errors:
               print("Validation failed:")
