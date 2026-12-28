@@ -30,20 +30,28 @@
 
 ### 1. 安装 Skill 套件
 
-**方式 A：通过 Skills CLI 一键安装（通用：Cursor / Codex / Antigravity / Claude Code）**
+**方式 A：直接发给你的 AI 助手（零终端，最省事）**
+
+把下面这句话直接发给 Claude Code / Cursor / Codex / WorkBuddy / Antigravity：
+
+```text
+请从 https://github.com/zhivita/voice-agent-skills.git 安装 ZhiVita Voice Agent 的 Skill，安装完成后先向我介绍一下内置 CLI 的核心能力与使用方式。
+```
+
+**方式 B：通过 Skills CLI 一键安装（通用：Cursor / Codex / Antigravity / Claude Code）**
 
 ```bash
 npx skills add https://github.com/zhivita/voice-agent-skills
 ```
 
-**方式 B：Claude Code 插件市场一键安装**
+**方式 C：Claude Code 插件市场一键安装**
 
 ```text
 /plugin marketplace add zhivita/voice-agent-skills
 /plugin install zhivita-voice-agent@zhivita-voice-agent-skills
 ```
 
-**方式 C：手动克隆**
+**方式 D：手动克隆**
 
 ```bash
 git clone https://github.com/zhivita/voice-agent-skills.git
