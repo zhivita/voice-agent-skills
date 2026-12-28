@@ -3,7 +3,7 @@
 <img alt="ZhiVita Voice Agent Skills" src="./assets/hero-light.svg" width="100%" />
 
 <p>
-  <strong>简体中文</strong> · <a href="./README.en.md">English</a> · <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a>
+  <a href="./examples/README.md">场景样例</a> · <a href="./CHANGELOG.md">更新日志</a> · <a href="https://www.npmjs.com/package/@zhivita/cli">@zhivita/cli</a>
 </p>
 
 </div>

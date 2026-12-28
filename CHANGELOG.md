@@ -8,7 +8,7 @@ All notable changes to `zhivita/voice-agent-skills` will be documented in this f
 - `.claude-plugin/marketplace.json` for one-command Claude Code plugin marketplace installation.
 - `.github/workflows/validate.yml` for automated `SKILL.md` frontmatter and `examples/*.json` schema validation.
 - `examples/` directory with 3 validated `agent_requirement_spec.json` templates (`auto-maintenance-invite`, `edu-trial-class-followup`, `retail-nps-survey`).
-- Bilingual `README.md` / `README.en.md` and `LICENSE` (Apache-2.0).
+- `LICENSE` (Apache-2.0) and optical-light visual assets (`assets/`).
 
 ## [1.0.1] - 2026-12-28
 
