@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="390" viewBox="0 0 960 390" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="312" viewBox="0 0 960 312" fill="none">
   <defs>
-    <linearGradient id="bg-l" x1="0" y1="0" x2="0" y2="390" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bg-l" x1="0" y1="0" x2="0" y2="312" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
       <stop offset="100%" stop-color="#F6F9FF"/>
     </linearGradient>
@@ -33,38 +33,33 @@
     </pattern>
   </defs>
 
-  <rect width="960" height="390" rx="20" fill="url(#bg-l)"/>
-  <rect width="960" height="390" rx="20" fill="url(#mesh-sky)"/>
-  <rect width="960" height="390" rx="20" fill="url(#mesh-warm)"/>
-  <rect width="960" height="390" rx="20" fill="url(#mesh-bot)"/>
-  <rect width="960" height="390" rx="20" fill="url(#dots)"/>
-  <rect x="0.5" y="0.5" width="959" height="389" rx="19.5" stroke="#E2E8F0"/>
+  <rect width="960" height="312" rx="20" fill="url(#bg-l)"/>
+  <rect width="960" height="312" rx="20" fill="url(#mesh-sky)"/>
+  <rect width="960" height="312" rx="20" fill="url(#mesh-warm)"/>
+  <rect width="960" height="312" rx="20" fill="url(#mesh-bot)"/>
+  <rect width="960" height="312" rx="20" fill="url(#dots)"/>
+  <rect x="0.5" y="0.5" width="959" height="311" rx="19.5" stroke="#E2E8F0"/>
 
   <!-- Brand Lockup Pill -->
-  <rect x="372" y="42" width="216" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.88" stroke="#CBD5E1"/>
-  <g transform="translate(388, 49) scale(0.26)">
+  <rect x="372" y="34" width="216" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.88" stroke="#CBD5E1"/>
+  <g transform="translate(388, 41) scale(0.26)">
     <polygon points="27.5,20 63,20 68.5,31.3 33,31.3" fill="url(#zv-top)"/>
     <polygon points="68.5,31.3 83.5,31.3 55.2,60.5 50,50" fill="#0558FA"/>
     <polygon points="50,50 44.8,39.5 16.5,68.7 31.5,68.7" fill="#0558FA"/>
     <polygon points="31.5,68.7 67,68.7 72.5,80 37,80" fill="url(#zv-bot)"/>
   </g>
-  <text x="419" y="64" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="14" font-weight="700">ZhiVita</text>
-  <line x1="477" y1="52" x2="477" y2="66" stroke="#CBD5E1"/>
-  <text x="488" y="64" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="13">Agentlab·一知</text>
+  <text x="419" y="56" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="14" font-weight="700">ZhiVita</text>
+  <line x1="477" y1="44" x2="477" y2="58" stroke="#CBD5E1"/>
+  <text x="488" y="56" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="13">Agentlab·一知</text>
 
   <!-- Two-line Headline -->
-  <text x="480" y="132" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">一句话搭建外呼语音 Agent</text>
-  <text x="480" y="182" text-anchor="middle" fill="url(#title-grad)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">30 秒打到手机真机试听</text>
+  <text x="480" y="124" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">一句话搭建外呼语音 Agent</text>
+  <text x="480" y="174" text-anchor="middle" fill="url(#title-grad)" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Plus Jakarta Sans', sans-serif" font-size="38" font-weight="800" letter-spacing="-0.8">30 秒打到手机真机试听</text>
 
   <!-- Lead -->
-  <text x="480" y="224" text-anchor="middle" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="15.5">面向 Claude Code、Cursor、Codex 与 Antigravity 的官方 Skill 套件 · 建话术、拨真机、拉复盘一气呵成</text>
-
-  <!-- Install Command Pill -->
-  <rect x="200" y="254" width="560" height="46" rx="23" fill="#0F172A"/>
-  <text x="230" y="282" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600">$</text>
-  <text x="248" y="282" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">npx skills add https://github.com/zhivita/voice-agent-skills</text>
+  <text x="480" y="216" text-anchor="middle" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Inter', sans-serif" font-size="15.5">面向 Claude Code、Cursor、Codex 与 Antigravity 的官方 Skill 套件 · 建话术、拨真机、拉复盘一气呵成</text>
 
   <!-- Mono Meta Strip -->
-  <line x1="120" y1="330" x2="840" y2="330" stroke="#CBD5E1" stroke-opacity="0.65"/>
-  <text x="480" y="360" text-anchor="middle" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">@zhivita/cli v1.0.1   ·   Node.js ≥ 18   ·   Apache-2.0   ·   4 Modular Skills</text>
+  <line x1="120" y1="252" x2="840" y2="252" stroke="#CBD5E1" stroke-opacity="0.65"/>
+  <text x="480" y="282" text-anchor="middle" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">@zhivita/cli v1.0.1   ·   Node.js ≥ 18   ·   Apache-2.0   ·   4 Modular Skills</text>
 </svg>

@@ -8,7 +8,10 @@
 
 </div>
 
----
+```bash
+# 一键安装 Skill 套件（点击右侧图标直接复制）
+npx skills add https://github.com/zhivita/voice-agent-skills
+```
 
 <p align="center">
   <img alt="ZhiVita Voice Agent Use Case — 30s Loop" src="./assets/usecase-light.svg" width="100%" />
@@ -29,14 +32,9 @@
 
 ## 工作流一览
 
-```mermaid
-flowchart LR
-    A["① 安装与授权<br/>zvt auth login --gui"] --> B["② 搭建 / 调优<br/>zvt agent send --wait"]
-    B --> C["③ 真机试听<br/>zvt trial-call"]
-    C --> D["④ 挂机复盘<br/>zvt call-record --wait"]
-    D -->|继续优化| B
-    D -->|测试满意| E["⑤ 详情页提交发布<br/>zvt open-link（人工审核上线）"]
-```
+<p align="center">
+  <img alt="ZhiVita Voice Agent 四步闭环与发布上线" src="./assets/workflow-light.svg" width="100%" />
+</p>
 
 ---
 
