@@ -10,7 +10,7 @@
 
 **ZhiVita Voice Agent** 将需求对齐、商业级话术生成与线上录音复盘，全部收进你的本地 Agent 里完成——草稿直呼手机，即可体验像金牌顾问一样的自然倾听、随时打断与高情商对话。
 
-不必在传统后台的表单和流程画布里来回切换，从写需求、跑文本测试、真机试听到挂机复盘，全部在 Claude Code、Cursor、Codex、WorkBuddy 或 Antigravity 的对话里一气呵成。
+不必在传统后台的表单和流程画布里来回切换，从写需求、跑文本测试、真机试听到挂机复盘，全部在你的本地 AI Agent 对话里一气呵成。
 
 ---
 
@@ -26,7 +26,7 @@
 
 #### 1.1 让 Agent 自己装好
 
-把下面这段粘进你的 Agent（Claude Code / Cursor / Codex / WorkBuddy / Antigravity）：
+把下面这段粘进你的 AI Agent 对话框：
 
 ```text
 帮我装好 ZhiVita Voice Agent Skill：https://github.com/zhivita/voice-agent-skills
@@ -95,6 +95,18 @@ zvt call-record --call-id <call_id> --wait --timeout 60    # 拉取录音、转�
 - 密钥不进聊天框：API Key 仅通过本地授权页写入操作系统凭据库，不在对话中明文传输。
 - 体验通话锁定本人手机号：体验呼叫免短信直呼当前账号绑定手机号（单号日限 10 通、企业日限 30 通、单通最长 5 分钟）。
 - 正式外呼需人工审核：草稿可直接试听体验，用于正式批量外呼前需在详情页提交发布并经人工审核通过。
+
+---
+
+<details>
+<summary>支持的 AI Agent 客户端</summary>
+
+适配所有支持 `SKILL.md` 或 `npx skills` 规范的 AI Agent，包括但不限于：
+
+- **海外 / 通用**：Claude Code、Cursor、OpenAI Codex、Antigravity、OpenCode、OpenClaw、Windsurf
+- **国内办公 / 编程助手**：WorkBuddy（CodeBuddy）、千问办公、豆包工作、Trae
+
+</details>
 
 ---
 
