@@ -21,7 +21,7 @@
 ## 工作流一览
 
 <p align="center">
-  <img alt="ZhiVita Voice Agent 四步闭环与发布上线" src="./assets/workflow-light.svg" width="100%" />
+  <img alt="ZhiVita Voice Agent 五步使用闭环" src="./assets/workflow-v2.svg" width="100%" />
 </p>
 
 ---

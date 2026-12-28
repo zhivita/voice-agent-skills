@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="236" viewBox="0 0 960 236" fill="none">
+  <defs>
+    <linearGradient id="wf-bg" x1="0" y1="0" x2="960" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F4F8FF"/>
+    </linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arr-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke="#3B82F6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <filter id="wf-sh" x="0" y="0" width="960" height="236" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.045"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="236" rx="18" fill="url(#wf-bg)" stroke="#E2E8F0"/>
+
+  <!-- Connectors between 5 equal cards -->
+  <line x1="194" y1="88" x2="210" y2="88" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="378" y1="88" x2="394" y2="88" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="562" y1="88" x2="578" y2="88" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="746" y1="88" x2="762" y2="88" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Clean solid return loop: Step 04 -> Step 02 -->
+  <path d="M 662 148 L 662 184 Q 662 198 648 198 L 310 198 Q 296 198 296 184 L 296 154" fill="none" stroke="#93C5FD" stroke-width="1.5" marker-end="url(#arr-loop)"/>
+  <rect x="372" y="185" width="214" height="26" rx="13" fill="#FFFFFF" stroke="#DBEAFE"/>
+  <text x="479" y="202" text-anchor="middle" fill="#1D4ED8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12" font-weight="600">不满意直接对话调优 · 改完即重测</text>
+
+  <!-- 5 Uniform Light Editorial Cards -->
+  <g filter="url(#wf-sh)">
+    <!-- 01 -->
+    <rect x="28" y="28" width="164" height="120" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="42" y="42" width="32" height="20" rx="10" fill="#EEF4FF"/>
+    <text x="58" y="56" text-anchor="middle" fill="#0A4DFB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">01</text>
+    <text x="42" y="88" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="700">绑定账号</text>
+    <text x="42" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">浏览器粘贴密钥</text>
+    <text x="42" y="131" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">一次授权长期可用</text>
+
+    <!-- 02 -->
+    <rect x="212" y="28" width="164" height="120" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="226" y="42" width="32" height="20" rx="10" fill="#EEF4FF"/>
+    <text x="242" y="56" text-anchor="middle" fill="#0A4DFB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">02</text>
+    <text x="226" y="88" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="700">搭建与文本测</text>
+    <text x="226" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">一句话极速建或定制</text>
+    <text x="226" y="131" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">支持先跑多轮文本测</text>
+
+    <!-- 03 -->
+    <rect x="396" y="28" width="164" height="120" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="410" y="42" width="32" height="20" rx="10" fill="#EEF4FF"/>
+    <text x="426" y="56" text-anchor="middle" fill="#0A4DFB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">03</text>
+    <text x="410" y="88" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="700">真机试听</text>
+    <text x="410" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">无需先等待审核</text>
+    <text x="410" y="131" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">30 秒直呼绑定手机</text>
+
+    <!-- 04 -->
+    <rect x="580" y="28" width="164" height="120" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="594" y="42" width="32" height="20" rx="10" fill="#EEF4FF"/>
+    <text x="610" y="56" text-anchor="middle" fill="#0A4DFB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">04</text>
+    <text x="594" y="88" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="700">挂机复盘</text>
+    <text x="594" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">自动拉回录音转写</text>
+    <text x="594" y="131" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">输出意向与抽取变量</text>
+
+    <!-- 05 -->
+    <rect x="764" y="28" width="168" height="120" rx="14" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="778" y="42" width="32" height="20" rx="10" fill="#EEF4FF"/>
+    <text x="794" y="56" text-anchor="middle" fill="#0A4DFB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">05</text>
+    <text x="778" y="88" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="700">提交上线</text>
+    <text x="778" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">60 秒免登进详情页</text>
+    <text x="778" y="131" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">人工审核通过即外呼</text>
+  </g>
+</svg>
