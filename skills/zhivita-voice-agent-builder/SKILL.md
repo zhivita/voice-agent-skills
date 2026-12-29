@@ -1,11 +1,15 @@
 ---
 name: zhivita-voice-agent-builder
+version: "1.0.3"
+last_updated: "2026-12-29"
 description: "ZhiVita Voice Agent 全生命周期任务执行（新建、调整、批量模拟测试、通话记录分析、Badcase 修复、提交发布审核与详情页免登卡片）：负责双路径推荐流程（体验功能 vs 生产工作场景）、基于完整需求模板编写与校验外呼需求（agent_requirement_spec.json v1.0）、调用云端 Agent 执行 7 大核心场景的标准提示词模板、多轮会话续聊与轮次历史核查（zvt agent turns），以及签发 60 秒免登链接打开 Bot 详情页（查看完整配置、侧边栏文本测试与在线语音测试）。当用户要求新建/修改 Bot、构建测试集对 Bot 做批量模拟测试、按通话记录 ID 排查问题通话、修复 Badcase、提交发布审核或打开 Bot 详情页时触发；真机电话试听走 zhivita-voice-agent-trial-call。"
 ---
 
 # ZhiVita Voice Agent — 新建、模拟测试、Badcase 修复与详情页协同
 
-> 前置条件：若本机未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
+> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
+>
+> **前置条件**：若本机未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
 
 ---
 

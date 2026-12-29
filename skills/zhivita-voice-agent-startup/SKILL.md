@@ -1,9 +1,13 @@
 ---
 name: zhivita-voice-agent-startup
-description: "ZhiVita Voice Agent 管理总览与快速起步入口：在安装完成后优先向用户做简短能力介绍，阐明 CLI npm 安装路径、7 大核心能力（Bot 新建、Bot 调整、Bot 批量模拟测试、通话记录查询、Badcase 修复、Bot 提交发布审核、Bot 详情页卡片与侧边栏文本/在线语音测试）、明确区分「Bot 模拟测试」与「通话试听」，按「快速体验」与「生产工作场景」两条推荐流程给出对话提示词示例，并将具体任务精准路由到专项 Skill。当用户首次安装/了解 ZhiVita Voice Agent、询问怎么开始使用、不确定下一步做什么，或发起复合型端到端需求时触发。"
+version: "1.0.3"
+last_updated: "2026-12-29"
+description: "ZhiVita Voice Agent 管理总览与快速起步入口：在安装完成后优先向用户做简短能力介绍，阐明 CLI npm 安装路径、7 大核心能力（Bot 新建、Bot 调整、Bot 批量模拟测试、通话记录查询、Badcase 修复、Bot 提交发布审核、Bot 详情页卡片与侧边栏文本/在线语音测试）、明确区分「Bot 模拟测试」与「通话试听」，按「快速体验」与「生产工作场景」两条推荐流程给出对话提示词示例，支持检查 Skill 线上更新，并将具体任务精准路由到专项 Skill。当用户首次安装/了解 ZhiVita Voice Agent、询问版本与更新、不确定下一步做什么，或发起复合型端到端需求时触发。"
 ---
 
 # ZhiVita Voice Agent 管理 — 系统总览与起步指引
+
+> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
 
 ## 1. 安装后必做：简短能力介绍
 
@@ -70,7 +74,7 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 
 | 当前任务 | 路由目标 Skill | 承接内容 |
 | --- | --- | --- |
-| 安装 CLI、注册账号、浏览器 GUI 授权、鉴权验证、版本升级、环境排障 | [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) | Node.js 检测与 `npm install -g @zhivita/cli`、`zvt auth login --gui`、`auth status`、`doctor`、`upgrade` |
+| 安装 CLI、注册账号、浏览器 GUI 授权、鉴权验证、CLI 与 Skill 版本检查升级、环境排障 | [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) | Node.js 检测与 `npm install -g @zhivita/cli`、`zvt auth login --gui`、`auth status`、`doctor`、CLI `upgrade` 及从 GitHub 检查更新 Skill |
 | Bot 新建（体验/生产）、Bot 调整、Bot 模拟测试、通话分析、Badcase 修复、提交发布审核、打开详情页卡片 | [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md) | 生产需求完整模板、7 大核心场景向云端 Agent 发起请求的提示词模板、会话续聊与轮次核查、`zvt open-link` 60s 免登策略 |
 | 真机通话试听、拉取试听通话记录与挂机复盘 | [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md) | `zvt trial-call` 免短信外呼、限流/音频合成错误码转译、`zvt call-record` 异步状态轮询与复盘 |
 

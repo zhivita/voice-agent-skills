@@ -1,11 +1,15 @@
 ---
 name: zhivita-voice-agent-trial-call
+version: "1.0.3"
+last_updated: "2026-12-29"
 description: "ZhiVita Voice Agent 通话试听（体验通话）与试听记录复盘：负责基于最新编辑版本（不以已发布为前提）自动校验并合成固定话术音频、免短信一键拨打当前 API Key 绑定手机号进行真机通话试听（zvt trial-call），以及挂机后拉取试听通话记录（zvt call-record）、转译限流/音频错误码、输出复盘结论并衔接 Badcase 修复或提交发布。当用户明确要求打电话到手机试听、发起体验通话、或查看刚打完的那通试听电话记录时触发；若用户要求「构建测试集对 Bot 做一轮模拟测试」或「在侧边栏网页做文本/在线语音测试」，应路由至 zhivita-voice-agent-builder。"
 ---
 
 # ZhiVita Voice Agent — 通话试听（体验通话）与复盘
 
-> 前置条件：若本机尚未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
+> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
+>
+> **前置条件**：若本机尚未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
 
 ---
 

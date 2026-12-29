@@ -50,6 +50,18 @@ npx skills add https://github.com/zhivita/voice-agent-skills
 npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 ```
 
+#### 1.4 检查更新与升级（当前 Skill 版本 `v1.0.3` · `2026-12-29`）
+
+直接对你的 AI Agent 说 `帮我检查并更新 ZhiVita Voice Agent Skill 和 CLI`，或手动执行：
+
+```bash
+# 更新 Skill 套件（从官方 GitHub 仓库 https://github.com/zhivita/voice-agent-skills 拉取覆盖）
+npx skills add https://github.com/zhivita/voice-agent-skills
+
+# 更新本地 CLI
+zvt upgrade
+```
+
 ---
 
 ### 2. 核心能力与「模拟测试 vs 通话试听」区分

@@ -1,9 +1,13 @@
 ---
 name: zhivita-voice-agent-auth-cli
-description: "ZhiVita Voice Agent 本地授权与 CLI 版本管理：负责检查本机 Node.js 与 zvt/zhivita CLI 安装状态、按操作系统引导安装 Node.js 并通过 npm 全局安装 @zhivita/cli、安装/授权后衔接简短能力介绍、引导官网注册并获取 API Key for Agent、主动询问并唤起本地图形化授权页（zvt auth login --gui）、配置后执行鉴权验证（zvt auth status）、退出登录（zvt auth logout）、环境自检（zvt doctor）以及版本升级（zvt upgrade / npm 更新）。当用户未安装 zvt、未安装 Node.js、未登录、密钥失效、收到 CLI_UPGRADE_REQUIRED、或主动要求配置/更换/排查本地 CLI 与授权时触发。"
+version: "1.0.3"
+last_updated: "2026-12-29"
+description: "ZhiVita Voice Agent 本地授权、CLI 与 Skill 版本管理：负责检查本机 Node.js 与 zvt/zhivita CLI 安装状态、按操作系统引导安装 Node.js 并通过 npm 全局安装 @zhivita/cli、安装/授权后衔接简短能力介绍、引导官网注册并获取 API Key for Agent、主动询问并唤起本地图形化授权页（zvt auth login --gui）、配置后执行鉴权验证（zvt auth status）、退出登录（zvt auth logout）、环境自检（zvt doctor），以及 CLI 版本升级（zvt upgrade）和 Skill 套件自身的轻量版本检查与 GitHub 更新。当用户未安装 zvt、未登录、密钥失效、收到 CLI_UPGRADE_REQUIRED、询问当前版本/检查更新，或主动要求配置/升级本地 CLI 与 Skill 时触发。"
 ---
 
-# ZhiVita Voice Agent — 本地授权与 CLI 版本管理
+# ZhiVita Voice Agent — 本地授权、CLI 与 Skill 版本管理
+
+> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
 
 ## 1. 环境与登录态探测
 
@@ -78,14 +82,35 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 
 ---
 
-## 4. 环境自检（`zvt doctor`）与版本升级（`zvt upgrade`）
+## 4. 环境自检、CLI 升级与 Skill 轻量检查更新机制
 
-- **环境自检**：遇网络或凭据库报错时运行 `zvt doctor`，按 `checks[]`（`keyring` / `cloud_health` / `auth_verify`）逐项说明并给修复动作。
-- **版本升级**：收到云端 `CLI_UPGRADE_REQUIRED`（HTTP `426` / 退出码 `3`）或用户要求升级时，执行 `zvt upgrade` 或：
-  ```bash
-  npm install -g @zhivita/cli@latest --registry=https://registry.npmmirror.com
-  ```
-  升级后执行 `zvt version` 核实新版本并重试原命令。
+### 4.1 环境自检（`zvt doctor`）
+遇网络或凭据库报错时运行 `zvt doctor`，按 `checks[]`（`keyring` / `cloud_health` / `auth_verify`）逐项说明并给修复动作。
+
+### 4.2 CLI 版本升级（`zvt upgrade`）
+收到云端 `CLI_UPGRADE_REQUIRED`（HTTP `426` / 退出码 `3`）或用户要求升级 CLI 时，执行 `zvt upgrade` 或：
+```bash
+npm install -g @zhivita/cli@latest --registry=https://registry.npmmirror.com
+```
+升级后执行 `zvt version` 核实新版本并重试原命令。
+
+### 4.3 Skill 套件版本检查与轻量升级机制
+现阶段 Skill 迭代较频繁，官方唯一更新源为 GitHub 仓库：**https://github.com/zhivita/voice-agent-skills**
+
+1. **查看本地已装版本**：直接读取本文件（或同套件任一 `SKILL.md`）顶部的 `version`（当前 `1.0.3`）与 `last_updated`（`2026-12-29`）。
+2. **检查线上最新版本（短超时非阻塞）**：
+   - **触发时机**：用户询问版本或要求「检查更新 / 升级 Skill」时必查；新会话首次冷启动或发现本地规则与云端响应不一致时可顺带静默检查（**超时 ≤ 3 秒，网络不可达时静默跳过，绝不阻塞主业务**）。
+   - **检查命令**：拉取线上清单中的 `metadata.version` 与本地 `version` 比对：
+     ```bash
+     curl -fsSL --max-time 3 https://raw.githubusercontent.com/zhivita/voice-agent-skills/main/.claude-plugin/marketplace.json
+     ```
+     （若 `raw.githubusercontent.com` 受限，也可调用 `curl -fsSL --max-time 3 https://api.github.com/repos/zhivita/voice-agent-skills/contents/.claude-plugin/marketplace.json` 或对本地 git 克隆目录执行 `git fetch --dry-run`。）
+3. **执行轻量更新**：当线上版本高于本地 `version`（或用户明确要求更新至最新）时，向用户告知「本地版本 → 线上最新版本」并附上官方仓库链接 https://github.com/zhivita/voice-agent-skills ，经用户确认后执行对应一键覆盖更新：
+   - **通过 `npx skills` 安装的环境（推荐通用方式）**：
+     ```bash
+     npx skills add https://github.com/zhivita/voice-agent-skills
+     ```
+   - **通过 `git clone` 安装的目录**：进入对应本地仓库目录执行 `git pull origin main`。
 
 ---
 
@@ -96,3 +121,4 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 - [ ] 首次安装完成或授权验证通过后，是否已优先向用户做简短能力介绍并给出「快速体验 / 生产落地」推荐路径？
 - [ ] 未登录时是否先主动询问确认再执行 `zvt auth login --gui`，且在用户配置完成后执行了 `zvt auth status` 验证？
 - [ ] 全程是否未要求用户在聊天框明文贴密钥、未发离线 `file://` 页面、未尝试自动安装 MCP？
+- [ ] 当涉及版本查询或检查更新时，是否准确报告了当前 Skill `version` / `last_updated` 及官方 GitHub 地址 `https://github.com/zhivita/voice-agent-skills`（远端检查超时不阻塞业务）？

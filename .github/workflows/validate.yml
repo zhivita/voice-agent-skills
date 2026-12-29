@@ -26,6 +26,7 @@ jobs:
           from pathlib import Path
 
           errors = []
+          skill_versions = {}
 
           # 1. Check SKILL.md files
           skill_dirs = sorted(p for p in Path("skills").iterdir() if p.is_dir())
@@ -45,12 +46,20 @@ jobs:
               fm = m.group(1)
               name_m = re.search(r"^name:\s*(.+)$", fm, re.M)
               desc_m = re.search(r"^description:\s*(.+)$", fm, re.M)
+              ver_m = re.search(r"^version:\s*(.+)$", fm, re.M)
+              date_m = re.search(r"^last_updated:\s*(.+)$", fm, re.M)
               if not name_m:
                   errors.append(f"Missing 'name' in {skill_md}")
               elif name_m.group(1).strip().strip('"').strip("'") != d.name:
                   errors.append(f"Skill name mismatch in {skill_md}: folder={d.name}")
               if not desc_m:
                   errors.append(f"Missing 'description' in {skill_md}")
+              if not ver_m:
+                  errors.append(f"Missing 'version' in {skill_md}")
+              else:
+                  skill_versions[str(skill_md)] = ver_m.group(1).strip().strip('"').strip("'")
+              if not date_m or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_m.group(1).strip().strip('"').strip("'")):
+                  errors.append(f"Missing or invalid 'last_updated' (YYYY-MM-DD) in {skill_md}")
 
           # 2. Check all plugin manifests
           for mp_str in [
@@ -67,6 +76,11 @@ jobs:
                   errors.append(f"Missing {mp_str}")
                   continue
               data = json.loads(mp.read_text(encoding="utf-8"))
+              mp_ver = data.get("version") or (data.get("metadata") or {}).get("version")
+              if mp_ver and skill_versions:
+                  for sk_path, sk_ver in skill_versions.items():
+                      if sk_ver != mp_ver:
+                          errors.append(f"Version mismatch: {sk_path}={sk_ver} vs {mp_str}={mp_ver}")
               for plugin in data.get("plugins", []):
                   for s in plugin.get("skills", []) if isinstance(plugin.get("skills"), list) else []:
                       if not (Path(s) / "SKILL.md").exists():
