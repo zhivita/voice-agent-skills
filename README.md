@@ -44,7 +44,7 @@ npx skills add https://github.com/zhivita/voice-agent-skills
 
 #### 1.3 CLI npm 全局安装路径（`@zhivita/cli`）
 
-本地配套 CLI（命令 `zvt`，别名 `zhivita`）通过 npm 分发（要求 Node.js ≥ 18，缺失时 Agent 会自动引导安装）：
+本地配套 CLI（命令 `zvt`，别名 `zhivita`）通过 npm 分发，连接官方控制台 `https://voiceagent.zhivita.com`（要求 Node.js ≥ 18，缺失时 Agent 会自动引导安装）：
 
 ```bash
 npm install -g @zhivita/cli --registry=https://registry.npmmirror.com

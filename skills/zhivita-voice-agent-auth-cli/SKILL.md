@@ -53,7 +53,7 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 ## 3. 注册引导与本地 GUI 授权闭环
 
 ### 3.1 新用户注册（如用户尚未注册 ZhiVita 账号）
-引导打开 ZhiVita Voice Agent 官网/登录页，使用手机号验证码或微信扫码注册（首次注册自动建企业并发放体验话费与积分）；注册完成后直接回对话继续，无需重装 CLI。
+引导打开 ZhiVita Voice Agent 官网/控制台登录页（`https://voiceagent.zhivita.com`），使用手机号验证码或微信扫码注册（首次注册自动建企业并发放体验话费与积分）；注册完成后直接回对话继续，无需重装 CLI。
 
 ### 3.2 本地 GUI 授权四步闭环
 1. **主动询问用户确认**：用简洁业务语言说明绑定效果（不让用户去终端手敲命令）：
@@ -62,7 +62,7 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
    ```bash
    zvt auth login --gui
    ```
-   提示用户按页面两步图文指引（可点击放大看大图），在控制台「开放平台 → API KEY → API Key for Agent」新建并复制一次性密钥，粘贴后点击 **「确认并完成配置」**，看到完成页后回对话说一声（如「我已经配置好了」）。
+   提示用户按页面两步图文指引（可点击放大看大图），在控制台（`https://voiceagent.zhivita.com`）「开放平台 → API KEY → API Key for Agent」新建并复制一次性密钥，粘贴后点击 **「确认并完成配置」**，看到完成页后回对话说一声（如「我已经配置好了」）。
 3. **配置完成后必做鉴权验证**：用户告知配置完成后，**必须立即执行验证**：
    ```bash
    zvt auth status

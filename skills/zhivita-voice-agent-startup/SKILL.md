@@ -9,8 +9,9 @@ description: "ZhiVita Voice Agent 管理总览与快速起步入口：在安装�
 
 当用户刚安装完本 Skill 或 `@zhivita/cli`、首次询问功能或不知从何下手时，**优先用简洁易懂的业务语言向用户介绍以下核心能力与使用姿势**（不堆砌底层协议术语）：
 
-### 1.1 CLI npm 安装路径
-本地通过纯 Node.js 包 `@zhivita/cli`（命令 `zvt`，别名 `zhivita`，要求 Node.js ≥ 18）连接云端服务：
+### 1.1 平台入口与 CLI npm 安装路径
+- **ZhiVita Voice Agent 官方控制台**：`https://voiceagent.zhivita.com`
+- **本地 CLI 安装路径**：通过纯 Node.js 包 `@zhivita/cli`（命令 `zvt`，别名 `zhivita`，要求 Node.js ≥ 18）连接云端服务：
 ```bash
 npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 ```
