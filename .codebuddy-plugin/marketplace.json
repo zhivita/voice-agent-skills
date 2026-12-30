@@ -2,7 +2,7 @@
   "name": "zhivita-voice-agent-skills",
   "metadata": {
     "description": "ZhiVita Voice Agent 官方插件市场（兼容 WorkBuddy / CodeBuddy）",
-    "version": "1.0.4"
+    "version": "1.0.5"
   },
   "owner": {
     "name": "ZhiVita",
@@ -11,8 +11,8 @@
   "plugins": [
     {
       "name": "zhivita-voice-agent",
-      "description": "对话搭建外呼语音 Agent、真机试听与挂机复盘（配套 @zhivita/cli）",
-      "version": "1.0.4",
+      "description": "对话搭建外呼话术、语音 Agent / 语音智能体、真机试听与挂机复盘（配套 @zhivita/cli）",
+      "version": "1.0.5",
       "author": {
         "name": "ZhiVita"
       },

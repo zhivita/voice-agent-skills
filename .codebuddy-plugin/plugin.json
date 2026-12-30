@@ -1,7 +1,7 @@
 {
   "name": "zhivita-voice-agent",
-  "version": "1.0.4",
-  "description": "ZhiVita Voice Agent 官方技能套件：对话搭建外呼语音 Agent、真机试听与挂机复盘。",
+  "version": "1.0.5",
+  "description": "ZhiVita Voice Agent 官方技能套件：对话搭建外呼话术、语音 Agent / 语音智能体、真机试听与挂机复盘。",
   "author": {
     "name": "ZhiVita",
     "url": "https://voiceagent.zhivita.com"

@@ -1,15 +1,15 @@
 ---
 name: zhivita-voice-agent-builder
-version: "1.0.4"
+version: "1.0.5"
 last_updated: "2026-12-30"
-description: "ZhiVita Voice Agent 全生命周期任务执行（新建、调整、批量模拟测试、通话记录分析、Badcase 修复、提交发布审核与详情页免登卡片）：负责双路径推荐流程（体验功能 vs 生产工作场景）、基于完整需求模板编写与校验外呼需求（agent_requirement_spec.json v1.0）、调用云端 Agent 执行 7 大核心场景的标准提示词模板、多轮会话续聊与轮次历史核查（zvt agent turns），以及签发 60 秒免登链接打开 Bot 详情页（查看完整配置、侧边栏文本测试与在线语音测试）。当用户要求新建/修改 Bot、构建测试集对 Bot 做批量模拟测试、按通话记录 ID 排查问题通话、修复 Badcase、提交发布审核或打开 Bot 详情页时触发；真机电话试听走 zhivita-voice-agent-trial-call。"
+description: "ZhiVita Voice Agent 全生命周期任务执行（搭建/调整话术、语音 Agent、语音智能体，以及批量模拟测试、通话记录分析、Badcase 修复、提交发布审核与侧边栏详情页链接）：凡用户要求搭建/修改话术（外呼话术/电话话术）、新建/修改语音 Agent、搭建/调整语音智能体（Bot）、构建测试集对 Bot 做批量模拟测试、按通话记录 ID 排查问题通话、修复 Badcase、提交发布审核或调用 open-link 打开侧边栏详情页（首次使用在内置浏览器登录后，直接在侧边栏以登录身份查看 Bot 配置、文本测试与语音通话测试）时一律走本 Skill。真机电话试听走 zhivita-voice-agent-trial-call。"
 ---
 
 # ZhiVita Voice Agent — 新建、模拟测试、Badcase 修复与详情页协同
 
-> **Skill 版本**：`v1.0.4` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
+> **Skill 版本**：`v1.0.5` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
 >
-> **前置条件**：若本机未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
+> **适用范围**：用户提出**搭建话术（外呼话术）**、**搭建语音 Agent** 或 **搭建语音智能体（Bot）** 均对应同一核心业务能力，统一走本 Skill 通过 `zvt` CLI 调度云端完成（切勿仅在对话中纯手写静态话术文本充当交付）。若本机未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
 
 ---
 
@@ -23,12 +23,12 @@ description: "ZhiVita Voice Agent 全生命周期任务执行（新建、调整�
 | 提交云端 Agent 任务 | `zvt agent send [参数] --wait` | `zvt_agent_send` | 统一承载 **Bot 新建、Bot 调整、Bot 批量模拟测试、通话记录诊断、Badcase 修复、提交发布审核** |
 | 查单轮进度/结果 | `zvt agent result --session-id <id> [--turn-id <tid>]` | `zvt_agent_result` | 等待超时后继续查轮次状态（`queued / running / needs_input / succeeded / failed`） |
 | 查会话轮次历史 | `zvt agent turns --session-id <id> --limit <n>` | `zvt_agent_turns` | 只读枚举最近 `n` 轮的 `turn_id / created_at / user_message / agent_message`（各 ≤40 字） |
-| 获取详情页免登卡片 | `zvt open-link --bot-id <id> [--tab <tab>]` | `zvt_open_link` | 签发 60 秒单次免登链接，在侧边栏/浏览器查看完整配置、维护知识库、做文本测试或在线语音测试 |
+| 获取侧边栏详情页链接 | `zvt open-link --bot-id <id> [--tab <tab>]` | `zvt_open_link` | 生成 Bot 侧边栏详情页直达链接；首次使用在内置浏览器登录后，可在侧边栏直接以登录身份查看完整配置、维护知识库、做文本测试或语音通话测试 |
 
 ### 1.2 严格区分「Bot 模拟测试」「通话试听」与「侧边栏页面测试」
 - **Bot 模拟测试（测试，本 Skill 负责）**：不打真机电话；通过 `zvt agent send` 指示云端 Agent 为指定 `Bot ID` 构建多场景测试集，对 Bot 批量跑一轮模拟对话测试并输出评估报告。
-- **通话试听（试听 / 体验通话，转 [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md)）**：执行 `zvt trial-call --bot-id <id>`，用最新编辑版本真实拨打当前账号绑定手机号亲耳试听。
-- **详情页侧边栏测试（本 Skill §5 负责）**：执行 `zvt open-link --bot-id <id>` 打开 Bot 详情页卡片，用户在页面内查看完整 6 项配置、手动做单轮**文本测试**或用电脑麦克风做**在线语音测试**。
+- **通话试听（试听 / 体验话术，转 [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md)）**：执行 `zvt trial-call --bot-id <id>`，用最新编辑版本真实拨打当前账号绑定手机号亲耳试听（每天可用时间段 `09:00–20:00`，超出会受线路限制不可用，可改走下方 `zvt open-link` 侧边栏详情页语音通话测试）。
+- **详情页侧边栏测试（本 Skill §5 负责）**：执行 `zvt open-link --bot-id <id>` 生成侧边栏详情页链接；**首次使用需在客户端内置浏览器里完成登录，登录后即可在侧边栏直接以登录身份查看 Bot 完整 6 项配置**、手动做单轮**文本测试**或用电脑麦克风做**语音通话测试**。
 
 ---
 
@@ -164,9 +164,9 @@ zvt agent send [--session-id "<session_id>"] --wait \
 ## 5. 会话状态守卫、Bot 详情页卡片与发布审核红线
 
 1. **会话续聊守卫**：传 `--session-id` 返回 `SESSION_NOT_FOUND / ACCESS_DENIED / SESSION_CLOSED` 时立即停止并如实报错，**严禁静默省略 `--session-id` 另建新会话**；返回 `SESSION_BUSY` 时按 `active_turn_id` 调 `zvt agent result` 等待；`--wait` 超时（退出码 `124`）时用 `zvt agent result` 续查，禁止重复 `send`；轮次异常时用 `zvt agent turns --session-id <id> --limit <n>` 只读核查。
-2. **获取 Bot 详情页卡片（`zvt open-link` 60 秒免登三级策略）**：
-   - 执行 `zvt open-link --bot-id <bot_id> [--tab <tab>]` 获取 60 秒单次免登链接，明确告知用户点开后可在侧边栏/网页中**查看完整 6 项配置、维护知识库、手动做文本测试或在线实时语音测试**；
-   - **优先**用带地址栏、共享同域 Cookie 的常规内置浏览器网页 Tab 直接打开；**严禁**使用 `artifact-preview` / `preview` 隔离预览容器；不支持自动开常规 Tab 时输出标准 Markdown 超链接供用户点击。
+2. **获取 Bot 侧边栏详情页链接（`zvt open-link` 首次内置浏览器登录与侧边栏身份复用机制）**：
+   - 执行 `zvt open-link --bot-id <bot_id> [--tab <tab>]` 生成 Bot 侧边栏详情页直达链接；明确告知用户**首次使用时需要在客户端的内置浏览器中完成登录，登录一次后即可在侧边栏直接以登录身份查看该 Bot 完整 6 项配置、维护知识库，并直接进行文本测试或语音通话测试（语音测试）**；
+   - **优先**用带地址栏、可持久化同域登录 Cookie 的常规内置浏览器网页 Tab 打开（不支持自动打开常规 Tab 时输出标准 Markdown 超链接供用户点击）；**严禁**使用无状态的 `artifact-preview` / `preview` 隔离预览容器，以免无法保存登录身份。
 3. **发布审核标准动作与红线**：
    - 模拟测试与通话试听均使用最新编辑版本，无需先发布；
    - **标准发布动作**：正式批量外呼前，须经用户明确确认后通过 `zvt agent send`（模板 7）将提审需求发给云端 Agent 操作，等待平台人工审核通过后生效为线上版本（未获用户明确指令前严禁擅自自动提审；`审核中` 配置锁定，如需修改须先撤回审核；严禁宣称「免审直发 / 提交即已上线」）。
@@ -182,4 +182,4 @@ zvt agent send [--session-id "<session_id>"] --wait \
 - [ ] 生产场景新建时是否引导用户按完整需求模板填写（提示越完整越可靠）、通过了 6 类校验且未将附件写入 JSON？
 - [ ] 调整 Bot、模拟测试、查问题通话或修 Badcase 时，是否在请求中明确携带了 `Bot ID` / `通话记录 ID`（缺失时先向用户确认或从会话上下文提取）并套用了对应场景提示词模板？
 - [ ] 提交发布时是否已获用户明确指令并采用「模板 7」发给云端 Agent 执行（未要求用户手动找按钮，也未擅自提审或宣称「免审直发」）？
-- [ ] 打开详情页是否走 `zvt open-link` 60s 链接（禁用 `preview` 隔离容器），且未暴露内部工程代号？
+- [ ] 打开详情页是否走 `zvt open-link` 生成侧边栏链接、明确说明首次使用需在内置浏览器登录（之后可在侧边栏直接以登录身份查看 Bot 和做测试，未误称为“免登链接”，禁用 `preview` 隔离容器），且未暴露内部工程代号？

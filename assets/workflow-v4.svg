@@ -67,7 +67,7 @@
     <rect x="778" y="42" width="32" height="20" rx="10" fill="#EEF4FF"/>
     <text x="794" y="56" text-anchor="middle" fill="#0A4DFB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700">05</text>
     <text x="778" y="88" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" font-weight="700">提交上线</text>
-    <text x="778" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">60 秒免登进详情页</text>
+    <text x="778" y="113" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">侧边栏查看与在线测试</text>
     <text x="778" y="131" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="12.5">审核通过开启真实外呼</text>
   </g>
 </svg>

@@ -1,6 +1,6 @@
 {
   "name": "zhivita-voice-agent",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "ZhiVita Voice Agent skills for building, test-calling, and iterating AI outbound voice agents via @zhivita/cli.",
   "author": {
     "name": "ZhiVita",

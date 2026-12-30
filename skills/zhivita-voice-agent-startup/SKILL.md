@@ -1,13 +1,15 @@
 ---
 name: zhivita-voice-agent-startup
-version: "1.0.4"
+version: "1.0.5"
 last_updated: "2026-12-30"
-description: "ZhiVita Voice Agent 管理总览与快速起步入口：在安装完成后优先向用户做简短能力介绍，阐明 CLI npm 安装路径、7 大核心能力（Bot 新建、Bot 调整、Bot 批量模拟测试、通话记录查询、Badcase 修复、Bot 提交发布审核、Bot 详情页卡片与侧边栏文本/在线语音测试）、明确区分「Bot 模拟测试」与「通话试听」，按「快速体验」与「生产工作场景」两条推荐流程给出对话提示词示例，支持检查 Skill 线上更新，并将具体任务精准路由到专项 Skill。当用户首次安装/了解 ZhiVita Voice Agent、询问版本与更新、不确定下一步做什么，或发起复合型端到端需求时触发。"
+description: "ZhiVita Voice Agent 管理总览与快速起步入口：凡用户要求搭建话术（外呼话术/电话话术）、搭建语音 Agent、搭建语音智能体（外呼智能体/Bot），或首次安装/了解 ZhiVita Voice Agent、询问版本与更新、不确定下一步做什么、发起复合型端到端外呼需求时，一律走本套件。负责在安装完成后优先向用户做简短能力介绍，阐明 CLI npm 安装路径、7 大核心能力（新建、调整、批量模拟测试、通话记录查询、Badcase 修复、提交发布审核、详情页卡片与侧边栏文本/语音通话测试）、明确区分「Bot 模拟测试」与「通话试听」，按「快速体验」与「生产工作场景」两条推荐流程给出对话提示词示例，并将具体任务精准路由到专项 Skill。"
 ---
 
 # ZhiVita Voice Agent 管理 — 系统总览与起步指引
 
-> **Skill 版本**：`v1.0.4` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
+> **Skill 版本**：`v1.0.5` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
+>
+> **统一入口路由约定**：无论用户表述为**「搭建话术 / 外呼话术 / 改话术」**、**「搭建语音 Agent / 外呼 Agent / Bot」**还是**「搭建语音智能体 / 外呼智能体」**，均统一走本 Skill 套件与 `zvt` CLI 体系处理（连接云端生成可真实模拟测试、真机试听与提交发布的语音智能体，切勿仅在本地对话中纯手写一段静态文本话术充当交付）。
 
 ## 1. 安装后必做：简短能力介绍
 
@@ -28,15 +30,15 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 4. **通话记录查询**：拉取体验通话或指定历史通话的录音、逐轮转写、命中意向与变量抽取结果（**查特定通话需提供 `通话记录 ID`**）。
 5. **Badcase 诊断与修复**：针对效果不理想的通话记录定位问题环节、定点改写话术/规则并回归验证（**需提供问题 `通话记录 ID`，建议同时提供 `Bot ID` 与不满点**）。
 6. **提交发布审核**：测试与试听满意后，直接把提审需求发给云端 Agent，由 Agent 自动补齐全部固定话术音频并提交至人工审核队列（**需提供 `Bot ID`**）。
-7. **获取 Bot 详情页卡片（侧边栏页面协同）**：签发 60 秒免登链接打开 Bot 详情页，可在侧边栏/浏览器网页中**查看完整配置、维护知识库、做单轮交互式文本测试和在线实时语音测试**。
+7. **获取 Bot 侧边栏详情页链接（侧边栏页面协同）**：通过 `zvt open-link` 生成 Bot 详情页链接；**首次使用时在客户端内置浏览器中完成登录，之后即可在侧边栏直接以登录身份查看完整配置、维护知识库、做单轮交互式文本测试和语音通话测试**。
 
 ### 1.3 关键概念区分：「Bot 模拟测试」vs「通话试听」
 
 | 概念 | 触发方式 | 实际做什么 | 适用时机 |
 | --- | --- | --- | --- |
 | **Bot 模拟测试**（测试） | `zvt agent send`（调云端 Agent） | **不拨打真机电话**；由云端 Agent 构建正常、异议、拒绝、边界等多场景测试集，对 Bot 批量跑一轮模拟对话验证并评估通过率 | 生产话术刚建好或改完后，批量排查逻辑漏洞与边界应答 |
-| **通话试听**（试听 / 体验通话） | `zvt trial-call --bot-id <id>` | **真实拨打手机**；用最新编辑版本自动补齐固定话术音频，免短信直呼当前账号绑定的本人手机号（**体验线路可用时间 09:00–20:00**；非该时段改用详情页卡片侧边栏的「语音测试」） | 亲耳确认 TTS 音色、语速停顿、随时打断与真实对话体感 |
-| **侧边栏文本 / 在线语音测试** | `zvt open-link --bot-id <id>` | 打开 Bot 详情页网页，在页面内手动打字对话或用电脑麦克风在线实时语音测试 | 边看完整配置边手动单点调试某几句回复 |
+| **通话试听**（试听 / 体验话术） | `zvt trial-call --bot-id <id>` | **真实拨打手机**；用最新编辑版本自动补齐固定话术音频，免短信直呼当前账号绑定的本人手机号。**每天体验话术可用时间段是 09:00–20:00（北京时间），超出会受线路限制不可用**；超出时段可调用 `zvt open-link --bot-id <id>` 生成链接，转为使用侧边栏详情页的**语音通话测试**功能（首次使用需在内置浏览器登录，登录后直接在侧边栏以登录身份查看 Bot 和测试） | 亲耳确认 TTS 音色、语速停顿、随时打断与真实对话体感 |
+| **侧边栏文本 / 语音通话测试** | `zvt open-link --bot-id <id>` | 生成详情页链接打开侧边栏网页；**首次使用需在客户端内置浏览器完成登录，之后即可在侧边栏直接以登录身份查看 Bot**、手动打字对话或用电脑麦克风做实时语音通话测试 | 边看完整配置边单点调试，或在 `09:00–20:00` 以外时段在线体验语音对话 |
 
 ---
 
@@ -75,7 +77,7 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 | 当前任务 | 路由目标 Skill | 承接内容 |
 | --- | --- | --- |
 | 安装 CLI、注册账号、浏览器 GUI 授权、鉴权验证、CLI 与 Skill 版本检查升级、环境排障 | [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) | Node.js 检测与 `npm install -g @zhivita/cli`、`zvt auth login --gui`、`auth status`、`doctor`、CLI `upgrade` 及从 GitHub 检查更新 Skill |
-| Bot 新建（体验/生产）、Bot 调整、Bot 模拟测试、通话分析、Badcase 修复、提交发布审核、打开详情页卡片 | [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md) | 生产需求完整模板、7 大核心场景向云端 Agent 发起请求的提示词模板、会话续聊与轮次核查、`zvt open-link` 60s 免登策略 |
+| 搭建/修改话术、语音 Agent、语音智能体（Bot），以及模拟测试、通话分析、Badcase 修复、提交发布审核、打开侧边栏详情页 | [`zhivita-voice-agent-builder`](../zhivita-voice-agent-builder/SKILL.md) | 生产需求完整模板、7 大核心场景向云端 Agent 发起请求的提示词模板、会话续聊与轮次核查、`zvt open-link` 侧边栏详情页链接与登录态复用 |
 | 真机通话试听、拉取试听通话记录与挂机复盘 | [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md) | `zvt trial-call` 免短信外呼、限流/音频合成错误码转译、`zvt call-record` 异步状态轮询与复盘 |
 
 ---
