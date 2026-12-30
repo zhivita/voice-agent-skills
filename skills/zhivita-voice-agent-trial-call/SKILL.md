@@ -1,13 +1,13 @@
 ---
 name: zhivita-voice-agent-trial-call
-version: "1.0.3"
-last_updated: "2026-12-29"
-description: "ZhiVita Voice Agent 通话试听（体验通话）与试听记录复盘：负责基于最新编辑版本（不以已发布为前提）自动校验并合成固定话术音频、免短信一键拨打当前 API Key 绑定手机号进行真机通话试听（zvt trial-call），以及挂机后拉取试听通话记录（zvt call-record）、转译限流/音频错误码、输出复盘结论并衔接 Badcase 修复或提交发布。当用户明确要求打电话到手机试听、发起体验通话、或查看刚打完的那通试听电话记录时触发；若用户要求「构建测试集对 Bot 做一轮模拟测试」或「在侧边栏网页做文本/在线语音测试」，应路由至 zhivita-voice-agent-builder。"
+version: "1.0.4"
+last_updated: "2026-12-30"
+description: "ZhiVita Voice Agent 通话试听（体验通话）与试听记录可视化复盘：负责基于最新编辑版本（不以已发布为前提）自动校验并合成固定话术音频、免短信一键拨打当前 API Key 绑定手机号进行真机通话试听（zvt trial-call），以及挂机后拉取试听通话记录（zvt call-record）、一键渲染本地单通通话复盘 HTML 报告、转译限流/音频错误码、输出复盘结论并衔接 Badcase 修复或提交发布。当用户明确要求打电话到手机试听、发起体验通话、或查看/复盘单通试听电话记录时触发；若用户要求「构建测试集对 Bot 做一轮模拟测试」或「在侧边栏网页做文本/在线语音测试」，应路由至 zhivita-voice-agent-builder。"
 ---
 
 # ZhiVita Voice Agent — 通话试听（体验通话）与复盘
 
-> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
+> **Skill 版本**：`v1.0.4` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
 >
 > **前置条件**：若本机尚未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
 
@@ -74,10 +74,61 @@ zvt call-record --call-id "<call_id>" --wait --timeout 60
 按返回的 `record_status` 如实反馈（**严禁在未生成完成时编造对话内容或意向**）：
 - **`calling`**：通话仍在进行中，提示用户挂机后再查。
 - **`generating`**：刚挂机，录音、转写、意向判定与变量抽取正在异步生成中，稍候重查。
-- **`ready`**：已生成完成，按固定结构汇报：
+- **`ready`**：已生成完成，按固定结构汇报并产出**本地可视化单通通话复盘 HTML 报告**（基准模板 `assets/call-diagnosis-replay-report.template.html`，严禁通读 `.py` 脚本源码）：
   1. **通话概况**：`通话记录 ID`（`call_id`）、接通状态（`call_result`）、时长（`duration_sec`）、被叫脱敏号、起止时间；
   2. **意向与提取变量**：命中意向标签（`intent_result`）与变量抽取明细（`extracted_vars`）；
-  3. **对话小结与转写亮点/问题**：`summary` 与关键轮次 `transcript[]`（附 `recording_url` 或 `zvt open-link --bot-id <id> --tab test-records` 供回听原声）。
+  3. **对话小结与转写亮点/问题**：`summary` 与关键轮次 `transcript[]`（附 `recording_url` 或 `zvt open-link --bot-id <id> --tab test-records` 供回听原声）；
+  4. **一键渲染本地 HTML「单通通话复盘与内容诊断单」**（双视图自适应：主视图必有「通话内容与诊断」呈现**完整对话逐句记录 + 内容/意向提取诊断**；选配第二 Tab「优化前后对比」非必要，仅在传入 `abComparison` / `resultDiffs` 时自动激活）：
+     - **模式 A（试听挂机直出完整对话与诊断，单视图无多余空 Tab）**：将 `zvt call-record --call-id "<call_id>" --wait --timeout 60 --json` 输出保存为 `call_record_<call_id>.json` 后直接渲染（内含原声录音播放条、全轮次对话气泡、内容诊断、通话小结与意向提取表及吸顶模块导航）：
+       ```bash
+       python3 "<本Skill目录>/scripts/render_call_diagnosis_report.py" \
+         --input "call_record_<call_id>.json" \
+         --output "call_review_<call_id>.html" \
+         [--agent-name "<Bot名称>"] \
+         [--fault-turn <问题轮次号> --fault-note "<偏差点说明>"]
+       ```
+     - **模式 B（深度内容诊断，按需选配优化前后对比第二 Tab）**：整理单通完整对话诊断（或附带修复前后对比）时，写出 `call_diagnosis_<call_id>.json` 并调用同一脚本渲染（`abComparison` 与 `resultDiffs` 为选配项，不填时仅展示「通话内容与诊断」主视图）：
+       ```json
+       {
+         "agentName": "五菱车主年度车险续保提醒专员",
+         "botId": "10073",
+         "callRecordId": "100000000269",
+         "callMeta": "通话体验 · 已接通 · 46 秒（共 6 轮）",
+         "summary": "开场核身与权益传达清晰；主要待优化点为开车场景反问微信号及意向规则顺序导致同意加微落入 C 档。",
+         "callSummary": "致电车主周先生提醒车险到期及赠保养权益，车主开车中同意用接听手机号加微信看报价。",
+         "diagnosisItems": [
+           {
+             "severity": "high",
+             "category": "私域加微与安全承接",
+             "title": "客户说明正在开车并同意加微后，反问客户口述微信号",
+             "turnJump": "#turn-2",
+             "turnLabel": "定位对话 → 第 2 轮",
+             "observation": "客户已说明正在开车要求加微发报价单，仍询问微信号。",
+             "suggestion": "同意加微时默认复用当前接听手机号添加微信并带「再见」礼貌收尾。"
+           }
+         ],
+         "presetVars": [{"name": "车主称呼", "value": "周先生"}],
+         "dialogue": [
+           {"speaker": "bot", "turn": 1, "meta": "Bot · 00:01", "text": "周先生您好，五菱官方售后提醒您车险即将到期。"},
+           {"speaker": "user", "turn": 1, "meta": "客户 · 第 1 轮", "text": "我在开车，加我微信发报价吧。"},
+           {"speaker": "bot", "turn": 2, "meta": "Bot · 00:18", "text": "方便报一下微信号吗？", "faultNote": "开车场景反问微信号不安全"},
+           {"speaker": "user", "turn": 2, "meta": "客户 · 第 2 轮", "text": "这个手机号就能搜到。"},
+           {"speaker": "bot", "turn": 3, "meta": "Bot · 00:29", "text": "好的周先生，稍后用本机号加您微信，祝您一路顺风，再见。"}
+         ],
+         "resultAudits": [
+           {"name": "最终意向标签", "actualValue": "C(一般咨询)", "status": "medium", "statusLabel": "档位偏低", "note": "客户同意加微看报价，应归 A(高意向)"}
+         ],
+         "abComparison": {
+           "changeSummary": "选配（非必要）：同意加微时默认复用当前接听手机号添加微信并带「再见」收尾。",
+           "beforeReply": "方便现在报一下您的微信号吗？",
+           "afterReply": "您开车注意安全！稍后直接用本机号加您微信发报价单，祝您一路顺风，再见。"
+         },
+         "resultDiffs": [
+           {"name": "最终意向标签", "beforeValue": "C(一般咨询)", "afterValue": "A(高意向)", "changed": true}
+         ]
+       }
+       ```
+     生成后向用户交付本地 `call_review_<call_id>.html` / `call_diagnosis_<call_id>.html` 文件路径供浏览器打开查阅。
 - **`failed`**：告知可读失败原因（`error.message`）并建议重试。
 
 ### 3.2 试听后的两条标准去向
@@ -93,4 +144,4 @@ zvt call-record --call-id "<call_id>" --wait --timeout 60
 - [ ] 调用 `zvt trial-call` 时是否仅传了 `--bot-id`（未传自定义手机号），且未要求用户先提交发布？
 - [ ] 非 `09:00–20:00` 体验线路可用时段时，是否已告知时段规则并主动提供 Bot 详情页卡片链接引导改用侧边栏「语音测试」？
 - [ ] 遇限流、繁忙或合成异常时是否准确转译错误码且未编造剩余配额；`calling / generating` 时是否未编造通话结果？
-- [ ] 汇报中是否清晰给出了 `Bot ID` 与 `通话记录 ID`（`call_id`），并在发现问题时引导携带这两个 ID 进入 Badcase 修复？
+- [ ] 汇报 `ready` 通话复盘时是否清晰给出了 `Bot ID` 与 `通话记录 ID`（`call_id`）、按需通过 `scripts/render_call_diagnosis_report.py` 生成了本地单通复盘 HTML，并在发现问题时引导携带这两个 ID 进入 Badcase 修复？

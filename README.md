@@ -50,7 +50,7 @@ npx skills add https://github.com/zhivita/voice-agent-skills
 npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 ```
 
-#### 1.4 检查更新与升级（当前 Skill 版本 `v1.0.3` · `2026-12-29`）
+#### 1.4 检查更新与升级（当前 Skill 版本 `v1.0.4` · `2026-12-30`）
 
 直接对你的 AI Agent 说 `帮我检查并更新 ZhiVita Voice Agent Skill 和 CLI`，或手动执行：
 

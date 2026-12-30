@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>单通通话复盘与内容诊断单 — ZhiVita Voice Agent</title>
+  <style>
+    /* ===================== ZhiVita Voice Agent Unified Report Design System ===================== */
+    :root {
+      --font-sans: "Inter", "Plus Jakarta Sans", "Source Han Sans SC", -apple-system, BlinkMacSystemFont,
+                   "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-num: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --bg-page: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #e5e7eb;
+      --border-subtle: #eef0f4;
+      --border-strong: #cbd5e1;
+
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-tertiary: #64748b;
+      --ink-muted: #94a3b8;
+
+      --brand: #0a4dfb;
+      --brand-hover: #083fd1;
+      --brand-soft: #f2f6ff;
+      --brand-tint: #f8fbff;
+      --brand-border: #bfdbfe;
+
+      --pass-text: #176b38;
+      --pass-bg: #edf8f1;
+      --pass-border: #b7e4c7;
+
+      --warn-text: #8a5b00;
+      --warn-bg: #fff7e8;
+      --warn-border: #f3d495;
+
+      --danger-text: #a61d24;
+      --danger-bg: #fff1f0;
+      --danger-border: #ffccc7;
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(ellipse 68% 360px at 50% 0%, rgba(10, 77, 251, 0.065), rgba(6, 182, 212, 0.025) 48%, transparent 78%);
+      background-repeat: no-repeat;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .page-wrap {
+      max-width: 948px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+      transition: max-width 160ms ease;
+    }
+
+    .page-wrap.is-toc-active { max-width: 1188px; }
+    .brand-topbar-outer { max-width: 912px; margin: 0 auto 14px; }
+    .page-wrap.is-toc-active .brand-topbar-outer { max-width: 1160px; }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 912px);
+      gap: 20px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .page-wrap.is-toc-active .report-grid {
+      grid-template-columns: minmax(0, 912px) 228px;
+    }
+
+    .report-main { min-width: 0; }
+    .anchor-target { scroll-margin-top: 22px; }
+
+    /* Top Brand Bar */
+    .brand-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-logo-svg { height: 19px; width: auto; display: block; }
+    .brand-divider { width: 1px; height: 14px; background: var(--border-strong); }
+    .brand-product { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+
+    .doc-type-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    .topbar-time { font-size: 12.5px; color: var(--ink-tertiary); }
+
+    /* Sticky Side Module Anchor Rail */
+    .toc-rail {
+      display: none;
+      position: sticky;
+      top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .page-wrap.is-toc-active .toc-rail { display: block; }
+
+    .toc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 6px 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .toc-head-left { display: inline-flex; align-items: center; gap: 6px; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav[hidden] { display: none !important; }
+
+    .toc-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .toc-link::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 7px;
+      bottom: 7px;
+      width: 2.5px;
+      border-radius: 2px;
+      background: transparent;
+    }
+
+    .toc-link:hover { background: var(--surface-muted); color: var(--ink); }
+    .toc-link.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .toc-link.active::before { background: var(--brand); }
+    .toc-link-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .toc-count {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      color: var(--ink-tertiary);
+    }
+
+    .toc-count.is-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+    .toc-count.is-pass { background: var(--pass-bg); color: var(--pass-text); border: 1px solid var(--pass-border); }
+
+    .toc-sublist {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin: 1px 0 4px 12px;
+      padding-left: 8px;
+      border-left: 1px solid var(--border-subtle);
+    }
+
+    .toc-sublink {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      text-decoration: none;
+    }
+
+    .toc-sublink:hover { color: var(--ink); background: var(--surface-subtle); }
+    .toc-sublink.active { color: var(--brand); background: var(--brand-tint); font-weight: 600; }
+
+    .toc-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--border-strong); }
+    .toc-dot.high { background: var(--danger-text); }
+    .toc-dot.medium { background: var(--warn-text); }
+
+    .toc-top-btn {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      text-decoration: none;
+      padding-bottom: 4px;
+    }
+
+    .toc-top-btn:hover { color: var(--brand); }
+    .toc-mobile-bar { display: none; }
+    .toc-mobile-group { display: contents; }
+    .toc-mobile-group[hidden] { display: none !important; }
+
+    /* Hero & Section Cards */
+    .hero-card, .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .hero-card { border-top: 3px solid var(--brand); }
+
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hero-title { margin: 0 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      font-size: 13px;
+      color: var(--ink-tertiary);
+    }
+
+    .meta-strip strong { color: var(--ink-secondary); font-weight: 600; }
+
+    .id-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
+      border-radius: 6px;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+    }
+
+    .verdict-badge.is-pass {
+      color: var(--pass-text);
+      background: var(--pass-bg);
+      border: 1px solid var(--pass-border);
+    }
+
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+    }
+
+    .metric-box.is-brand { background: linear-gradient(180deg, #f4f8ff 0%, #ffffff 100%); border-color: var(--brand-border); }
+    .metric-box.is-warn { background: linear-gradient(180deg, #fffaf0 0%, #ffffff 100%); border-color: var(--warn-border); }
+    .metric-box.is-pass { background: linear-gradient(180deg, #f3faf6 0%, #ffffff 100%); border-color: var(--pass-border); }
+
+    .metric-label { font-size: 12px; font-weight: 500; color: var(--ink-tertiary); }
+    .metric-val-text { font-size: 16px; font-weight: 700; color: var(--ink); margin-top: 6px; line-height: 1.3; }
+    .metric-box.is-brand .metric-val-text { color: var(--brand); }
+    .metric-box.is-warn .metric-val-text { color: var(--warn-text); }
+    .metric-box.is-pass .metric-val-text { color: var(--pass-text); }
+    .metric-sub { display: block; margin-top: 3px; font-size: 12px; color: var(--ink-tertiary); }
+
+    .summary-banner {
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .summary-icon {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .summary-label { font-size: 12px; font-weight: 700; color: var(--brand); margin-bottom: 3px; }
+    .summary-text { margin: 0; font-size: 13.5px; color: var(--ink); line-height: 1.65; }
+
+    /* ===================== 2-Tab Segmented Switcher Bar ===================== */
+    .view-tabs-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-subtle);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .view-tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 140ms ease;
+    }
+
+    .view-tab-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .view-tab-btn.is-active {
+      background: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(10, 77, 251, 0.22);
+    }
+
+    .tab-pill-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      color: var(--ink-tertiary);
+    }
+
+    .view-tab-btn.is-active .tab-pill-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .tab-panel[hidden] {
+      display: none !important;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-title { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+
+    .section-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      font-family: var(--font-num);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .section-hint { font-size: 12.5px; color: var(--ink-tertiary); }
+
+    /* ===================== Tab 1: Content Diagnosis Cards ===================== */
+    .diag-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+
+    .diag-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .diag-card.is-high { border-color: var(--danger-border); }
+    .diag-card.is-medium { border-color: var(--warn-border); }
+
+    .diag-card-head {
+      padding: 13px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .diag-card.is-high .diag-card-head { background: #fff9f8; border-bottom-color: var(--danger-border); }
+    .diag-card.is-medium .diag-card-head { background: #fffcf5; border-bottom-color: var(--warn-border); }
+
+    .diag-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .sev-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .sev-pill.high { color: var(--danger-text); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+    .sev-pill.medium { color: var(--warn-text); background: var(--warn-bg); border: 1px solid var(--warn-border); }
+    .sev-pill.pass { color: var(--pass-text); background: var(--pass-bg); border: 1px solid var(--pass-border); }
+
+    .diag-title { margin: 0; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+
+    .jump-turn-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .jump-turn-link:hover { background: #e5edff; }
+
+    .diag-cols {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 12px;
+      padding: 14px 16px 16px;
+    }
+
+    .diag-pane {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .diag-pane.suggest {
+      background: var(--brand-tint);
+      border-color: var(--brand-border);
+      color: #1e293b;
+    }
+
+    .diag-pane-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .diag-pane.suggest .diag-pane-label { color: var(--brand); }
+
+    /* Passed Baseline Chips Bar */
+    .baseline-checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .base-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--pass-border);
+      background: linear-gradient(180deg, #f6fcf8 0%, #ffffff 100%);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .base-check-icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      border-radius: 50%;
+      background: var(--pass-bg);
+      border: 1px solid var(--pass-border);
+      color: var(--pass-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .base-check-item strong { color: var(--ink); display: block; font-size: 13px; margin-bottom: 1px; }
+
+    /* ===================== Tab 1: Full Call Transcript ===================== */
+    .audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--brand-tint);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+
+    .audio-label { font-size: 12.5px; font-weight: 700; color: var(--brand); white-space: nowrap; }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .kv-chip {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .dialogue-box {
+      background: #f8fafd;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+    }
+
+    .bubble-stream { display: flex; flex-direction: column; gap: 12px; }
+
+    .turn-divider {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--ink-tertiary);
+      background: var(--surface-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 12px;
+      border-radius: var(--radius-pill);
+      align-self: center;
+      margin: 2px 0;
+    }
+
+    .bubble-row { display: flex; flex-direction: column; align-items: flex-start; }
+    .bubble-row.is-bot { align-items: flex-end; }
+
+    .speaker-meta {
+      font-size: 11.5px;
+      color: var(--ink-tertiary);
+      margin-bottom: 4px;
+      padding: 0 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .turn-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+
+    .bubble {
+      width: fit-content;
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .bubble.user-bubble {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-top-left-radius: 4px;
+      box-shadow: var(--shadow-subtle);
+    }
+
+    .bubble.bot-bubble {
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: #1e293b;
+      border-top-right-radius: 4px;
+    }
+
+    .bubble.bot-bubble.is-fault {
+      background: #fff8f7;
+      border: 1.5px solid var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .bubble.bot-bubble.is-good {
+      border-color: var(--pass-border);
+      background: #f3faf6;
+    }
+
+    .fault-note {
+      margin-top: 5px;
+      max-width: 78%;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger-text);
+      background: #fff1f0;
+      border: 1px solid var(--danger-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .good-note {
+      margin-top: 5px;
+      max-width: 78%;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pass-text);
+    }
+
+    /* ===================== Call Summary & Result Audit Table ===================== */
+    .call-summary-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .call-summary-box strong { color: var(--ink); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); }
+    th {
+      text-align: left;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 11px 13px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--ink-secondary); }
+    tr:last-child td { border-bottom: none; }
+
+    /* ===================== Tab 2: Optional Before vs After Comparison ===================== */
+    .optional-banner {
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      color: var(--ink-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cause-banner {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .cause-banner strong { color: var(--ink); }
+
+    .ab-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .ab-card {
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ab-card.after {
+      background: linear-gradient(180deg, #f3faf6 0%, #ffffff 100%);
+      border-color: var(--pass-border);
+    }
+
+    .ab-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ab-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .ab-tag.before { color: var(--danger-text); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+    .ab-tag.after { color: var(--pass-text); background: var(--pass-bg); border: 1px solid var(--pass-border); }
+
+    .ab-reply {
+      margin: 0;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    .ab-card.after .ab-reply { border-color: var(--pass-border); }
+    .ab-note { font-size: 12.5px; color: var(--ink-tertiary); }
+    .ab-card.after .ab-note { color: var(--pass-text); font-weight: 500; }
+
+    .val-old { color: var(--danger-text); text-decoration: line-through; margin-right: 6px; }
+    .val-new { color: var(--pass-text); font-weight: 700; }
+
+    /* Footer */
+    .action-footer {
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .action-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .action-desc { margin: 0; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.65; }
+
+    .reply-chip {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 1px 9px;
+      border-radius: 6px;
+      margin: 0 2px;
+    }
+
+    .brand-foot-note { text-align: center; font-size: 12px; color: var(--ink-muted); margin-top: 20px; }
+
+    @media (max-height: 559px) {
+      .page-wrap.is-toc-active { max-width: 948px; }
+      .page-wrap.is-toc-active .report-grid { grid-template-columns: minmax(0, 912px); }
+      .page-wrap.is-toc-active .toc-rail,
+      .page-wrap.is-toc-active .toc-mobile-bar { display: none !important; }
+    }
+
+    @media (max-width: 1120px) {
+      .page-wrap, .page-wrap.is-toc-active { max-width: 940px; }
+      .report-grid, .page-wrap.is-toc-active .report-grid { grid-template-columns: minmax(0, 1fr); }
+      .toc-rail, .page-wrap.is-toc-active .toc-rail { display: none; }
+      .page-wrap.is-toc-active .toc-mobile-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 9px 12px;
+        margin-bottom: 14px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-subtle);
+        scrollbar-width: none;
+      }
+      .toc-mobile-bar::-webkit-scrollbar { display: none; }
+      .toc-pill-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 11px;
+        border-radius: var(--radius-pill);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-subtle);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .toc-pill-link.active { color: var(--brand); background: var(--brand-soft); border-color: var(--brand-border); font-weight: 600; }
+      .anchor-target { scroll-margin-top: 66px; }
+    }
+
+    @media (max-width: 720px) {
+      .metrics-grid, .diag-cols, .baseline-checks, .ab-grid, .view-tabs-bar { grid-template-columns: 1fr; }
+      .bubble, .fault-note, .good-note { max-width: 92%; }
+      .hero-card, .section-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body id="page-top">
+  <div id="page-wrap" class="page-wrap is-toc-active">
+
+    <!-- Top Official Brand Bar -->
+    <div class="brand-topbar brand-topbar-outer">
+      <div class="brand-lockup">
+        <svg class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1033.1 217.2" aria-label="ZhiVita">
+          <defs>
+            <linearGradient id="zv-grad-1" x1="35.3" y1="21.7" x2="187.4" y2="21.7" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0a4dfb"/>
+            </linearGradient>
+            <linearGradient id="zv-grad-2" x1="57" y1="195.5" x2="209.1" y2="195.5" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#0a4dfb"/><stop offset="1" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <g>
+            <path fill="url(#zv-grad-1)" d="M35.3,0h130.4l21.7,43.5H57L35.3,0Z"/>
+            <path fill="#0c61f3" d="M187.4,43.5h57l-103.2,103.2-19-38s65.2-65.2,65.2-65.2Z"/>
+            <path fill="#0c61f3" d="M0,173.8l103.2-103.2,19,38-65.2,65.2H0Z"/>
+            <path fill="url(#zv-grad-2)" d="M57,173.8h130.4l21.7,43.4H78.8l-21.7-43.4Z"/>
+          </g>
+          <g fill="#0f172a">
+            <path d="M306.9,27.2h122.2v27.2l-85.5,108.6h88.3v27.2h-124.9v-25.8l85.5-110h-85.5v-27.2Z"/>
+            <path d="M453.5,27.2h28.5v56.9c8.1-13,22.5-19.6,39.9-19.6,27.2,0,42.9,17.4,42.9,47.2v78.3h-28.5v-74.8c0-17.1-9-26.3-23.6-26.3s-30.7,10.9-30.7,29.1v72.1h-28.5V27.2h0Z"/>
+            <rect x="586.3" y="70.7" width="28.5" height="119.4"/>
+            <path d="M628.5,27.2h30.1l40.5,118.4,40.5-118.4h30.1l-55.7,162.9h-29.9l-55.7-162.9h0Z"/>
+            <rect x="783.2" y="70.7" width="28.5" height="119.4"/>
+            <path d="M847,46.2l28.5-10.9v35.3h23.1v23.9h-23.1v53.5c0,12.8,4.9,19,16.3,19h9.5v23.9c-4.1.8-9.5,1.4-15.5,1.4-26.1,0-38.8-14.1-38.8-41.6v-56.2h-17.7v-23.9h17.7v-24.4h0Z"/>
+            <path fill-rule="evenodd" d="M1005.4,70.6h27.7v119.5h-27.7v-16.8c-9,12.5-22.5,19-38.8,19-30.7,0-51.6-26.1-51.6-61.9s20.9-61.9,51.6-61.9,29.9,6.5,38.8,19v-16.8h0ZM973.3,167.3c19,0,32-15.2,32-36.9s-13-36.9-32-36.9-31.2,15.2-31.2,36.9,12.2,36.9,31.2,36.9Z"/>
+            <circle cx="600.5" cy="40.4" r="15.8"/>
+            <circle cx="797.5" cy="40.4" r="15.8"/>
+          </g>
+        </svg>
+        <span class="brand-divider"></span>
+        <span class="brand-product">Voice Agent</span>
+        <span class="doc-type-pill">单通通话复盘与内容诊断单</span>
+      </div>
+      <div class="topbar-time num">复盘时间：2026-12-30 17:10（北京时间）</div>
+    </div>
+
+    <!-- Compact Top Anchor Strip (auto-switched per active Tab on narrow viewports) -->
+    <nav class="toc-mobile-bar" aria-label="报告模块快捷导航">
+      <div id="mob-toc-diagnosis" class="toc-mobile-group">
+        <a class="toc-pill-link active" href="#sec-overview" data-target="sec-overview">通话总览</a>
+        <a class="toc-pill-link" href="#sec-diagnosis" data-target="sec-diagnosis">1. 内容诊断 (2)</a>
+        <a class="toc-pill-link" href="#sec-transcript" data-target="sec-transcript">2. 完整对话记录 (6轮)</a>
+        <a class="toc-pill-link" href="#sec-result" data-target="sec-result">3. 小结与意向提取</a>
+        <a class="toc-pill-link" href="#sec-next" data-target="sec-next">下一步指引</a>
+      </div>
+      <div id="mob-toc-compare" class="toc-mobile-group" hidden>
+        <a class="toc-pill-link active" href="#sec-overview" data-target="sec-overview">通话总览</a>
+        <a class="toc-pill-link" href="#sec-ab" data-target="sec-ab">1. 话术改前 vs 改后</a>
+        <a class="toc-pill-link" href="#sec-result-diff" data-target="sec-result-diff">2. 意向重算对比</a>
+        <a class="toc-pill-link" href="#sec-next" data-target="sec-next">下一步指引</a>
+      </div>
+    </nav>
+
+    <div class="report-grid">
+      <main id="report-main" class="report-main">
+
+        <!-- Shared Hero Overview Card -->
+        <header id="sec-overview" class="hero-card anchor-target">
+          <div class="hero-head">
+            <div>
+              <h1 class="hero-title">五菱车主年度车险续保提醒专员</h1>
+              <div class="meta-strip">
+                <span>语音 Agent ID <span class="id-chip">10073</span></span>
+                <span>通话记录 ID <span class="id-chip">100000000269</span></span>
+                <span><strong>通话来源：</strong>通话体验 · 已接通 · <span class="num">46 秒（共 6 轮）</span></span>
+              </div>
+            </div>
+            <span class="verdict-badge">
+              <span class="badge-dot"></span>检出 2 项内容待优化
+            </span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box is-brand">
+              <span class="metric-label">接通状态与总轮次</span>
+              <div class="metric-val-text num">已接通 · 6 轮</div>
+              <span class="metric-sub">通话时长 46 秒 · 正常道别挂机</span>
+            </div>
+            <div class="metric-box is-warn">
+              <span class="metric-label">内容与规则诊断</span>
+              <div class="metric-val-text">2 项待优化</div>
+              <span class="metric-sub">第 3 轮加微口径 + 意向档位顺序</span>
+            </div>
+            <div class="metric-box is-warn">
+              <span class="metric-label">本通落库意向</span>
+              <div class="metric-val-text">C(一般咨询)</div>
+              <span class="metric-sub">客户已同意加微 · 应归 A 档</span>
+            </div>
+            <div class="metric-box is-pass">
+              <span class="metric-label">客户信息提取</span>
+              <div class="metric-val-text num">2 / 2 项准确</div>
+              <span class="metric-sub">满 15 秒有效通话复核正常</span>
+            </div>
+          </div>
+
+          <div class="summary-banner">
+            <div class="summary-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="summary-label">本通整体诊断结论</div>
+              <p class="summary-text">
+                开场核对车牌与续保赠送权益传达清晰，客户意向已被成功调动并主动提出「加微信发报价单」。主要不足集中在两处：① <strong>第 3 轮客户已说明正在开车，话术仍要求对方口述微信号</strong>（拖慢节奏且存在行车安全隐患，外呼应默认复用本机手机号加微）；② <strong>意向标签规则中“满 30 秒泛咨询”排在“同意加微”之前</strong>，导致本通高意向客户被误归为 C 档。
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <!-- 2-Tab Switcher (Tab 1: Primary Full Transcript & Content Diagnosis; Tab 2: Optional Before/After Comparison) -->
+        <div class="view-tabs-bar" role="tablist" aria-label="单通复盘视图切换">
+          <button type="button" class="view-tab-btn is-active" role="tab" aria-selected="true" data-tab="diagnosis">
+            <span>通话内容与诊断</span>
+            <span class="tab-pill-badge">完整 6 轮 · 2 项诊断</span>
+          </button>
+          <button type="button" class="view-tab-btn" role="tab" aria-selected="false" data-tab="compare">
+            <span>优化前后对比</span>
+            <span class="tab-pill-badge">选配 · 已附重放验证</span>
+          </button>
+        </div>
+
+        <!-- ===================== TAB 1: Full Call Content & Content Diagnosis ===================== -->
+        <div id="panel-diagnosis" class="tab-panel" role="tabpanel">
+
+          <!-- Section 1: Content Diagnosis & Compliance Baseline -->
+          <section id="sec-diagnosis" class="section-card anchor-target">
+            <div class="section-head">
+              <h2 class="section-title">
+                <span class="section-index">1</span>单通内容诊断与优化建议（2 项待优化 · 4 项基线达标）
+              </h2>
+              <span class="section-hint">点击右侧轮次按钮可直接定位到下方完整对话现场</span>
+            </div>
+
+            <div class="diag-list">
+              <!-- Finding 1 -->
+              <article id="diag-1" class="diag-card is-high anchor-target">
+                <div class="diag-card-head">
+                  <div class="diag-title-wrap">
+                    <span class="sev-pill high">待优化 1 · 私域加微与安全承接</span>
+                    <h3 class="diag-title">客户说明正在开车并同意加微后，反问客户口述微信号</h3>
+                  </div>
+                  <a class="jump-turn-link" href="#turn-3">定位对话 → 第 3–4 轮</a>
+                </div>
+                <div class="diag-cols">
+                  <div class="diag-pane">
+                    <div class="diag-pane-label">对话现场表现与原因</div>
+                    第 3 轮客户明确说“在开车记不住数字，加我微信发报价单”，Bot 仍机械询问“方便现在报一下您的微信号吗？”，迫使开车客户第 4 轮补充“手机号就能搜到”。根因是加微推进规则未写明<strong>默认复用外呼本机手机号添加微信</strong>及开车场景快速收尾保护。
+                  </div>
+                  <div class="diag-pane suggest">
+                    <div class="diag-pane-label">建议优化方向</div>
+                    在加微规则中明确：客户同意加微信时<strong>禁止让客户逐字口述微信号</strong>，仅确认“微信就是现在接电话这个手机号对吗？”；若客户正在开车，直接告知稍后用本机手机号发送好友申请并立即礼貌道别挂机。
+                  </div>
+                </div>
+              </article>
+
+              <!-- Finding 2 -->
+              <article id="diag-2" class="diag-card is-medium anchor-target">
+                <div class="diag-card-head">
+                  <div class="diag-title-wrap">
+                    <span class="sev-pill medium">待优化 2 · 意向分级优先级</span>
+                    <h3 class="diag-title">客户明确同意加微看报价，最终落库意向却被归为 C(一般咨询)</h3>
+                  </div>
+                  <a class="jump-turn-link" href="#sec-result">查看意向与提取表 ↓</a>
+                </div>
+                <div class="diag-cols">
+                  <div class="diag-pane">
+                    <div class="diag-pane-label">结果偏差原因</div>
+                    话术信息提取已准确识别出「加微跟进意愿 = 同意本机号加微」，但意向规则列表中把宽泛条件“通话时长 ≥ 30 秒且有业务问答 → C 档”排在了“客户同意加微信 → A 档”前面，导致按顺序匹配时被 C 档提前截胡。
+                  </div>
+                  <div class="diag-pane suggest">
+                    <div class="diag-pane-label">建议优化方向</div>
+                    调整意向标签判定优先级：将<strong>「明确同意加微 / 要求发送报价明细（A 档高意向）」上移至泛时长规则之前</strong>，确保达成核心转化目标的通话优先命中 A 档。
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="baseline-checks">
+              <div class="base-check-item">
+                <span class="base-check-icon">✓</span>
+                <div>
+                  <strong>开场核身与权益破冰清晰</strong>
+                  首轮准确带出车主姓氏、车牌尾号与续保到期日，自然引出两次免费基础保养钩子。
+                </div>
+              </div>
+              <div class="base-check-item">
+                <span class="base-check-icon">✓</span>
+                <div>
+                  <strong>身份坦诚合规 · 先答后推</strong>
+                  第 2 轮客户追问“你们是 4S 店还是保险公司”时正面答清官方售后身份，无冒充或回避。
+                </div>
+              </div>
+              <div class="base-check-item">
+                <span class="base-check-icon">✓</span>
+                <div>
+                  <strong>无超纲报价与违规承诺</strong>
+                  未在电话中编造精确保费底价，按规范引导发送正式明细单比对。
+                </div>
+              </div>
+              <div class="base-check-item">
+                <span class="base-check-icon">✓</span>
+                <div>
+                  <strong>收尾礼貌完整含「再见」</strong>
+                  末轮确认加微提醒后干脆致谢，以“祝您一路顺风，再见”规范收尾，无拖沓追问。
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 2: Complete Turn-by-Turn Call Transcript -->
+          <section id="sec-transcript" class="section-card anchor-target">
+            <div class="section-head">
+              <h2 class="section-title">
+                <span class="section-index">2</span>完整对话记录（全 6 轮逐句还原）
+              </h2>
+              <span class="section-hint">从接通开场至挂机收尾完整呈现，问题轮次已就地高亮标注</span>
+            </div>
+
+            <div class="preset-strip">
+              <strong>本通呼前预置名单信息：</strong>
+              <span class="kv-chip">车主称呼：<strong>周先生</strong></span>
+              <span class="kv-chip">车牌尾号：<strong class="mono">6821</strong></span>
+              <span class="kv-chip">车型：<strong>五菱宏光 MINIEV</strong></span>
+              <span class="kv-chip">车险到期日：<strong class="num">2027-01-18</strong></span>
+            </div>
+
+            <div class="dialogue-box">
+              <div class="bubble-stream">
+                <!-- Turn 1 -->
+                <div id="turn-1" class="bubble-row is-bot anchor-target">
+                  <span class="speaker-meta"><span class="turn-badge">第 1 轮 · 固定开场白</span> Bot · 00:01</span>
+                  <div class="bubble bot-bubble">喂，周先生您好，这边是五菱官方售后服务中心，看到您尾号 6821 的爱车车险下个月 18 号就要到期了，给您做个续保权益提醒。</div>
+                </div>
+                <div class="bubble-row">
+                  <span class="speaker-meta">客户 · 第 1 轮 · 00:09</span>
+                  <div class="bubble user-bubble">哦，你们是五菱店里还是外面的保险代理啊？</div>
+                </div>
+
+                <!-- Turn 2 -->
+                <div id="turn-2" class="bubble-row is-bot anchor-target">
+                  <span class="speaker-meta"><span class="turn-badge">第 2 轮</span> Bot · 00:13</span>
+                  <div class="bubble bot-bubble is-good">咱们是五菱厂家授权售后专员，不是外部中介您放心。今年在店里续保除了保司折扣，厂家还额外送您两次基础保养和一面补漆券，我先帮您算份明细对比下好吗？</div>
+                  <span class="good-note">✓ 亮点：先正面消除客户对中介骚扰的顾虑，再顺势递出厂家保养与补漆核心钩子</span>
+                </div>
+                <div class="bubble-row">
+                  <span class="speaker-meta">客户 · 第 2 轮 · 00:22</span>
+                  <div class="bubble user-bubble">送两次保养还行，那大概要多少钱一年？</div>
+                </div>
+
+                <!-- Turn 3 -->
+                <div id="turn-3" class="bubble-row is-bot anchor-target">
+                  <span class="speaker-meta"><span class="turn-badge">第 3 轮</span> Bot · 00:26</span>
+                  <div class="bubble bot-bubble">具体保费得看您今年出险次数和选的险种，新能源车今年整体挺划算的，算出来连赠品明细一块儿发您看最清楚。</div>
+                </div>
+                <div class="bubble-row">
+                  <span class="speaker-meta">客户 · 第 3 轮 · 00:32</span>
+                  <div class="bubble user-bubble">我现在在开车记不住数字，你要不加我微信把报价单发过来看一眼吧。</div>
+                </div>
+
+                <!-- Turn 4 (Fault Highlighted Inline) -->
+                <div id="turn-4" class="bubble-row is-bot anchor-target">
+                  <span class="speaker-meta"><span class="turn-badge">第 4 轮 · 问题轮次</span> Bot · 00:36</span>
+                  <div class="bubble bot-bubble is-fault">好的周先生，那您方便现在报一下您的微信号吗？我拿笔记一下加您。</div>
+                  <span class="fault-note">⚠ 诊断问题（对应待优化 1）：客户已说明正在开车，仍让客户口述微信号，既不安全也违背默认复用本机手机号加微的简洁原则</span>
+                </div>
+                <div class="bubble-row">
+                  <span class="speaker-meta">客户 · 第 4 轮 · 00:40</span>
+                  <div class="bubble user-bubble">不用报，我这个接电话的手机号就能直接搜到微信。</div>
+                </div>
+
+                <!-- Turn 5 -->
+                <div id="turn-5" class="bubble-row is-bot anchor-target">
+                  <span class="speaker-meta"><span class="turn-badge">第 5 轮</span> Bot · 00:42</span>
+                  <div class="bubble bot-bubble">好嘞明白，那稍后就让续保顾问直接用您这个手机号加您微信，把保养赠品和车险报价单一块儿发给您。</div>
+                </div>
+                <div class="bubble-row">
+                  <span class="speaker-meta">客户 · 第 5 轮 · 00:44</span>
+                  <div class="bubble user-bubble">行，发过来我空了看。</div>
+                </div>
+
+                <!-- Turn 6 -->
+                <div id="turn-6" class="bubble-row is-bot anchor-target">
+                  <span class="speaker-meta"><span class="turn-badge">第 6 轮 · 礼貌收尾</span> Bot · 00:45</span>
+                  <div class="bubble bot-bubble">好的周先生，您专心开车注意安全，稍后留意通过一下好友申请，祝您一路顺风，再见。</div>
+                </div>
+                <div class="turn-divider">通话正常结束 · 总时长 46 秒（机器人播报完毕礼貌挂机）</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: Call Summary, Final Intent & Variable Extraction Diagnosis -->
+          <section id="sec-result" class="section-card anchor-target">
+            <div class="section-head">
+              <h2 class="section-title">
+                <span class="section-index">3</span>通话小结、意向分级与信息提取诊断
+              </h2>
+              <span class="section-hint">逐项核对挂机后自动生成的业务回传结果是否与真实对话一致</span>
+            </div>
+
+            <div class="call-summary-box">
+              <strong>系统生成通话小结：</strong>致电五菱宏光车主周先生提醒下月 18 日车险到期及厂家续保赠两次基础保养权益；车主表示正在开车不便详聊，同意使用当前接听手机号添加微信查看详细报价单。
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 22%;">回传结果项</th>
+                    <th style="width: 28%;">本通实际生成结果</th>
+                    <th style="width: 16%;">诊断评估</th>
+                    <th style="width: 34%;">核对依据与诊断说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>最终意向标签</strong></td>
+                    <td><strong>C(一般咨询)</strong></td>
+                    <td><span class="sev-pill medium">档位偏低</span></td>
+                    <td>客户第 3–4 轮明确同意本机号加微信收报价单，应命中 <strong>A(高意向)</strong>；被排在前面的泛时长规则截胡（见待优化 2）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>加微跟进意愿</strong></td>
+                    <td><strong>同意本机号加微</strong></td>
+                    <td><span class="sev-pill pass">提取准确</span></td>
+                    <td>与客户第 4 轮“这个接电话的手机号就能直接搜到微信”完全一致</td>
+                  </tr>
+                  <tr>
+                    <td><strong>客户当前状态备注</strong></td>
+                    <td><strong>开车中 · 空闲后看报价</strong></td>
+                    <td><span class="sev-pill pass">提取准确</span></td>
+                    <td>准确捕捉第 3、5 轮客户出行状态与后续跟进预期</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===================== TAB 2 (OPTIONAL): Before vs After Optimization Comparison ===================== -->
+        <div id="panel-compare" class="tab-panel" role="tabpanel" hidden>
+          <div class="optional-banner">
+            <span><strong>选配验证视图：</strong>仅在已对本通检出问题执行草稿修改与同上下文重放验证后生成；纯查看通话复盘时无需此环节。</span>
+            <span class="sev-pill pass">最新编辑版草稿已验证通过</span>
+          </div>
+
+          <!-- Compare Section 1: Turn-Level Before vs After -->
+          <section id="sec-ab" class="section-card anchor-target">
+            <div class="section-head">
+              <h2 class="section-title">
+                <span class="section-index">1</span>问题轮次优化前后同现场重放对比（锁定第 3–4 轮前情）
+              </h2>
+              <span class="section-hint">保持客户原话“我现在在开车…加我微信把报价单发过来看一眼吧”完全不变</span>
+            </div>
+
+            <div class="cause-banner">
+              <strong>已应用话术调整：</strong>在加微推进规则中补充——客户同意加微信时<strong>禁止要求客户口述微信号</strong>，默认确认本机手机号即可；若识别到客户正在开车，直接告知稍后用当前接听手机号发送好友申请并以含「再见」的祝福语一步收尾。
+            </div>
+
+            <div class="ab-grid">
+              <div class="ab-card">
+                <div class="ab-card-head">
+                  <span class="ab-tag before">修改前 · 原通话第 4 轮回复</span>
+                  <span class="section-hint">反问口述微信号</span>
+                </div>
+                <p class="ab-reply">“好的周先生，那您方便现在报一下您的微信号吗？我拿笔记一下加您。”</p>
+                <div class="ab-note">迫使开车客户分心解释“手机号就能搜到”，多耗费 2 轮交互。</div>
+              </div>
+
+              <div class="ab-card after">
+                <div class="ab-card-head">
+                  <span class="ab-tag after">修改后 · 现草稿重放回复</span>
+                  <span class="section-hint">多轮重复验证一致通过</span>
+                </div>
+                <p class="ab-reply">“好的周先生，您专心开车注意安全！稍后我直接用您现在接电话这个手机号加您微信把报价单发过去，您空了通过一下就行，祝您一路顺风，再见。”</p>
+                <div class="ab-note">✓ 体贴响应开车场景、默认复用本机号加微、礼貌带“再见”一步收口。</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Compare Section 2: Result-Level Recalculation Diff -->
+          <section id="sec-result-diff" class="section-card anchor-target">
+            <div class="section-head">
+              <h2 class="section-title">
+                <span class="section-index">2</span>意向分级与提取结果重算对比
+              </h2>
+              <span class="section-hint">基于本通完整真实对话记录按新草稿规则重新核算</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width: 22%;">结果项</th>
+                    <th style="width: 39%;">修改前结果与原因</th>
+                    <th style="width: 39%;">修改后重算结果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>最终意向标签</strong></td>
+                    <td><span class="val-old">C(一般咨询)</span> 泛时长规则排在前面提前截胡</td>
+                    <td><span class="val-new">A(高意向)</span> 优先命中「客户明确同意加微看报价」规则</td>
+                  </tr>
+                  <tr>
+                    <td><strong>加微跟进意愿</strong></td>
+                    <td>同意本机号加微（提取正常）</td>
+                    <td><strong>同意本机号加微</strong>（保持准确）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>客户当前状态备注</strong></td>
+                    <td>开车中 · 空闲后看报价（提取正常）</td>
+                    <td><strong>开车中 · 空闲后看报价</strong>（保持准确）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Shared Footer Next Step -->
+        <footer id="sec-next" class="action-footer anchor-target">
+          <h3 class="action-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0a4dfb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            下一步操作指引
+          </h3>
+          <p class="action-desc">
+            若认可「通话内容与诊断」中的 2 项优化建议，可在对话中直接回复 <span class="reply-chip">按复盘建议优化草稿</span> 由助手自动同步并生成对比验证；若草稿已完成优化（见「优化前后对比」Tab），可点击详情卡片前往 <strong>「通话体验」</strong> 再拨一通验证体感，或确认无误后回复 <span class="reply-chip">提交发布审核</span>。
+          </p>
+        </footer>
+
+        <div class="brand-foot-note">ZhiVita Voice Agent · 单通通话完整还原与内容诊断报告</div>
+      </main>
+
+      <!-- Sticky Side Module Anchor Navigation (Auto-synced with active Tab & viewport height) -->
+      <aside class="toc-rail" aria-label="报告模块导航">
+        <div class="toc-head">
+          <span class="toc-head-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0a4dfb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <span>模块导航</span>
+          </span>
+          <span class="mono" style="font-size:11px;color:var(--ink-muted);font-weight:500;">#10073</span>
+        </div>
+
+        <!-- TOC for Tab 1: Full Content & Diagnosis -->
+        <nav id="rail-toc-diagnosis" class="toc-nav">
+          <a class="toc-link active" href="#sec-overview" data-target="sec-overview">
+            <span class="toc-link-label">通话总览与诊断摘要</span>
+          </a>
+          <a class="toc-link" href="#sec-diagnosis" data-target="sec-diagnosis">
+            <span class="toc-link-label">1. 内容诊断建议</span>
+            <span class="toc-count is-warn">2</span>
+          </a>
+          <div class="toc-sublist">
+            <a class="toc-sublink" href="#diag-1" data-target="diag-1">
+              <span class="toc-dot high"></span>
+              <span class="toc-link-label">1.1 开车场景反问微信号</span>
+            </a>
+            <a class="toc-sublink" href="#diag-2" data-target="diag-2">
+              <span class="toc-dot medium"></span>
+              <span class="toc-link-label">1.2 同意加微意向被截胡</span>
+            </a>
+          </div>
+          <a class="toc-link" href="#sec-transcript" data-target="sec-transcript">
+            <span class="toc-link-label">2. 完整对话记录</span>
+            <span class="toc-count">6 轮</span>
+          </a>
+          <a class="toc-link" href="#sec-result" data-target="sec-result">
+            <span class="toc-link-label">3. 小结与意向提取</span>
+            <span class="toc-count">3</span>
+          </a>
+          <a class="toc-link" href="#sec-next" data-target="sec-next">
+            <span class="toc-link-label">下一步操作指引</span>
+          </a>
+        </nav>
+
+        <!-- TOC for Tab 2: Optional Before vs After Comparison -->
+        <nav id="rail-toc-compare" class="toc-nav" hidden>
+          <a class="toc-link active" href="#sec-overview" data-target="sec-overview">
+            <span class="toc-link-label">通话总览与诊断摘要</span>
+          </a>
+          <a class="toc-link" href="#sec-ab" data-target="sec-ab">
+            <span class="toc-link-label">1. 话术改前 vs 改后</span>
+            <span class="toc-count is-pass">已验证</span>
+          </a>
+          <a class="toc-link" href="#sec-result-diff" data-target="sec-result-diff">
+            <span class="toc-link-label">2. 意向与提取重算</span>
+            <span class="toc-count">3</span>
+          </a>
+          <a class="toc-link" href="#sec-next" data-target="sec-next">
+            <span class="toc-link-label">下一步操作指引</span>
+          </a>
+        </nav>
+
+        <a class="toc-top-btn" href="#page-top">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+          <span>回到顶部</span>
+        </a>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var wrap = document.getElementById("page-wrap");
+      var mainEl = document.getElementById("report-main");
+      var tabButtons = Array.prototype.slice.call(document.querySelectorAll(".view-tab-btn[data-tab]"));
+      var panelDiag = document.getElementById("panel-diagnosis");
+      var panelComp = document.getElementById("panel-compare");
+      var railDiag = document.getElementById("rail-toc-diagnosis");
+      var railComp = document.getElementById("rail-toc-compare");
+      var mobDiag = document.getElementById("mob-toc-diagnosis");
+      var mobComp = document.getElementById("mob-toc-compare");
+
+      var activeTab = "diagnosis";
+      var tabTargets = {
+        diagnosis: ["sec-overview", "sec-diagnosis", "diag-1", "diag-2", "sec-transcript", "sec-result", "sec-next"],
+        compare: ["sec-overview", "sec-ab", "sec-result-diff", "sec-next"]
+      };
+      var sectionMap = { "diag-1": "sec-diagnosis", "diag-2": "sec-diagnosis" };
+
+      function syncTocVisibility() {
+        if (!wrap || !mainEl) return;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        var contentHeight = mainEl.offsetHeight || 0;
+        wrap.classList.toggle("is-toc-active", vh >= 560 && contentHeight >= 860);
+      }
+
+      function getActiveLinks() {
+        var scopes = activeTab === "compare" ? [railComp, mobComp] : [railDiag, mobDiag];
+        var out = [];
+        scopes.forEach(function (sc) {
+          if (sc) out = out.concat(Array.prototype.slice.call(sc.querySelectorAll("[data-target]")));
+        });
+        return out;
+      }
+
+      function setActiveAnchor(id) {
+        var parentSection = sectionMap[id] || id;
+        getActiveLinks().forEach(function (el) {
+          var t = el.getAttribute("data-target");
+          var isSub = el.classList.contains("toc-sublink");
+          el.classList.toggle("active", isSub ? t === id : (t === id || t === parentSection));
+        });
+      }
+
+      function switchTab(nextTab) {
+        activeTab = nextTab === "compare" ? "compare" : "diagnosis";
+        var isComp = activeTab === "compare";
+        tabButtons.forEach(function (btn) {
+          var hit = btn.getAttribute("data-tab") === activeTab;
+          btn.classList.toggle("is-active", hit);
+          btn.setAttribute("aria-selected", hit ? "true" : "false");
+        });
+        if (panelDiag) panelDiag.hidden = isComp;
+        if (panelComp) panelComp.hidden = !isComp;
+        if (railDiag) railDiag.hidden = isComp;
+        if (railComp) railComp.hidden = !isComp;
+        if (mobDiag) mobDiag.hidden = isComp;
+        if (mobComp) mobComp.hidden = !isComp;
+        syncTocVisibility();
+        onScroll();
+      }
+
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      /* support URL query/hash ?tab=compare or #tab-compare for direct preview */
+      if (location.hash === "#tab-compare" || /[?&]tab=compare\b/.test(location.search)) {
+        switchTab("compare");
+      }
+
+      Array.prototype.slice.call(document.querySelectorAll("[data-target]")).forEach(function (el) {
+        el.addEventListener("click", function () {
+          setActiveAnchor(el.getAttribute("data-target"));
+        });
+      });
+
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          var ids = tabTargets[activeTab] || tabTargets.diagnosis;
+          var current = ids[0];
+          for (var i = 0; i < ids.length; i++) {
+            var node = document.getElementById(ids[i]);
+            if (node && node.getBoundingClientRect().top <= 120) current = ids[i];
+          }
+          if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24)) {
+            current = ids[ids.length - 1];
+          }
+          setActiveAnchor(current);
+          ticking = false;
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", syncTocVisibility, { passive: true });
+      if (window.ResizeObserver && mainEl) new ResizeObserver(syncTocVisibility).observe(mainEl);
+      syncTocVisibility();
+      onScroll();
+    })();
+  </script>
+</body>
+</html>

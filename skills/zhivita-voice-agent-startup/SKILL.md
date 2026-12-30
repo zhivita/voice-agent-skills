@@ -1,13 +1,13 @@
 ---
 name: zhivita-voice-agent-startup
-version: "1.0.3"
-last_updated: "2026-12-29"
+version: "1.0.4"
+last_updated: "2026-12-30"
 description: "ZhiVita Voice Agent 管理总览与快速起步入口：在安装完成后优先向用户做简短能力介绍，阐明 CLI npm 安装路径、7 大核心能力（Bot 新建、Bot 调整、Bot 批量模拟测试、通话记录查询、Badcase 修复、Bot 提交发布审核、Bot 详情页卡片与侧边栏文本/在线语音测试）、明确区分「Bot 模拟测试」与「通话试听」，按「快速体验」与「生产工作场景」两条推荐流程给出对话提示词示例，支持检查 Skill 线上更新，并将具体任务精准路由到专项 Skill。当用户首次安装/了解 ZhiVita Voice Agent、询问版本与更新、不确定下一步做什么，或发起复合型端到端需求时触发。"
 ---
 
 # ZhiVita Voice Agent 管理 — 系统总览与起步指引
 
-> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
+> **Skill 版本**：`v1.0.4` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
 
 ## 1. 安装后必做：简短能力介绍
 
@@ -82,7 +82,7 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 
 ## 5. 全局红线与自检出口
 
-1. **安全红线**：严禁要求用户在聊天框明文粘贴 API Key；严禁发送离线 `file://` 页面；严禁自动改写桌面端 MCP 配置。
+1. **安全红线**：严禁要求用户在聊天框明文粘贴 API Key；API Key 授权绑定严禁发送离线静态 `file://` 页面替代 `zvt auth login --gui`；严禁自动改写桌面端 MCP 配置。
 2. **术语与合规红线**：统一使用 `ZhiVita`、`ZhiVita Voice Agent`、`语音 Agent`、`API Key for Agent`，不暴露内部工程代号；正式批量外呼须经用户明确确认后发给云端 Agent 提交发布审核，待平台人工审核通过后生效（严禁未获确认擅自提审或宣称「免审直发」）。
 
 回复前逐条核验（全部为 `True`）：

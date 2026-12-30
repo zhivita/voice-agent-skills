@@ -1,13 +1,13 @@
 ---
 name: zhivita-voice-agent-builder
-version: "1.0.3"
-last_updated: "2026-12-29"
+version: "1.0.4"
+last_updated: "2026-12-30"
 description: "ZhiVita Voice Agent 全生命周期任务执行（新建、调整、批量模拟测试、通话记录分析、Badcase 修复、提交发布审核与详情页免登卡片）：负责双路径推荐流程（体验功能 vs 生产工作场景）、基于完整需求模板编写与校验外呼需求（agent_requirement_spec.json v1.0）、调用云端 Agent 执行 7 大核心场景的标准提示词模板、多轮会话续聊与轮次历史核查（zvt agent turns），以及签发 60 秒免登链接打开 Bot 详情页（查看完整配置、侧边栏文本测试与在线语音测试）。当用户要求新建/修改 Bot、构建测试集对 Bot 做批量模拟测试、按通话记录 ID 排查问题通话、修复 Badcase、提交发布审核或打开 Bot 详情页时触发；真机电话试听走 zhivita-voice-agent-trial-call。"
 ---
 
 # ZhiVita Voice Agent — 新建、模拟测试、Badcase 修复与详情页协同
 
-> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
+> **Skill 版本**：`v1.0.4` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方仓库与检查更新**：https://github.com/zhivita/voice-agent-skills （更新机制见 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md) §4.3）
 >
 > **前置条件**：若本机未安装或未登录 `zvt`（`zvt auth status` 返回退出码 `3`），先执行 [`zhivita-voice-agent-auth-cli`](../zhivita-voice-agent-auth-cli/SKILL.md)。
 
@@ -150,6 +150,7 @@ zvt agent send [--session-id "<session_id>"] --wait \
 2. 【执行要求】先调取该通通话记录与当前话术/意向配置定位根因，定点修复对应提示词、规则或知识口径并导入新版本（避免破坏其他正常主流程）；
 3. 【回归验证】修复后请复刻该 Badcase 对话路径跑一次模拟回归验证，确认问题已消除并返回修复前后对比。"
 ```
+> **本地可视化单通复盘单输出**：模板 5（单通深度诊断）或模板 6（Badcase 修复前后验证）拿到云端返回结论后，可复用 [`zhivita-voice-agent-trial-call`](../zhivita-voice-agent-trial-call/SKILL.md) §3.1 的 `scripts/render_call_diagnosis_report.py --input call_diagnosis_<call_id>.json --output call_diagnosis_<call_id>.html` 生成本地可视化单通复盘与改前/改后对照 HTML 报告交付用户。
 
 ### 模板 7：提交发布审核（生产流程第 5 步，须经用户明确确认并带 `Bot ID` 独立发送）
 新建和调优默认均停留在 `草稿` 状态。**仅当用户明确表达“提交发布 / 提交审核 / 可以发布了”时**，才单独发送本条提审请求交由云端 Agent 操作（自动检查补齐固定话术音频并流转至 `审核中`）：

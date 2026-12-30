@@ -1,13 +1,13 @@
 ---
 name: zhivita-voice-agent-auth-cli
-version: "1.0.3"
-last_updated: "2026-12-29"
+version: "1.0.4"
+last_updated: "2026-12-30"
 description: "ZhiVita Voice Agent 本地授权、CLI 与 Skill 版本管理：负责检查本机 Node.js 与 zvt/zhivita CLI 安装状态、按操作系统引导安装 Node.js 并通过 npm 全局安装 @zhivita/cli、安装/授权后衔接简短能力介绍、引导官网注册并获取 API Key for Agent、主动询问并唤起本地图形化授权页（zvt auth login --gui）、配置后执行鉴权验证（zvt auth status）、退出登录（zvt auth logout）、环境自检（zvt doctor），以及 CLI 版本升级（zvt upgrade）和 Skill 套件自身的轻量版本检查与 GitHub 更新。当用户未安装 zvt、未登录、密钥失效、收到 CLI_UPGRADE_REQUIRED、询问当前版本/检查更新，或主动要求配置/升级本地 CLI 与 Skill 时触发。"
 ---
 
 # ZhiVita Voice Agent — 本地授权、CLI 与 Skill 版本管理
 
-> **Skill 版本**：`v1.0.3` ｜ **最近更新**：`2026-12-29`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
+> **Skill 版本**：`v1.0.4` ｜ **最近更新**：`2026-12-30`（UTC+8） ｜ **官方 GitHub 仓库**：https://github.com/zhivita/voice-agent-skills
 
 ## 1. 环境与登录态探测
 
@@ -77,7 +77,7 @@ npm install -g @zhivita/cli --registry=https://registry.npmmirror.com
 
 ### 3.3 凭据安全硬规则
 - 凭据仅存入操作系统原生凭据库（macOS Keychain / Windows DPAPI / Linux Secret Service），严禁明文落盘。
-- **严禁**要求用户在聊天框明文粘贴保存 API Key；**严禁**发送离线 `file://` 页面；**严禁**尝试自动改写桌面端 MCP 配置。
+- **严禁**要求用户在聊天框明文粘贴保存 API Key；授权绑定环节**严禁**发送离线 `file://` 静态页面替代 `zvt auth login --gui`；**严禁**尝试自动改写桌面端 MCP 配置。
 - 用户要求退出或解绑本机账号时，执行 `zvt auth logout`。
 
 ---
@@ -97,7 +97,7 @@ npm install -g @zhivita/cli@latest --registry=https://registry.npmmirror.com
 ### 4.3 Skill 套件版本检查与轻量升级机制
 现阶段 Skill 迭代较频繁，官方唯一更新源为 GitHub 仓库：**https://github.com/zhivita/voice-agent-skills**
 
-1. **查看本地已装版本**：直接读取本文件（或同套件任一 `SKILL.md`）顶部的 `version`（当前 `1.0.3`）与 `last_updated`（`2026-12-29`）。
+1. **查看本地已装版本**：直接读取本文件（或同套件任一 `SKILL.md`）顶部的 `version`（当前 `1.0.4`）与 `last_updated`（`2026-12-30`）。
 2. **检查线上最新版本（短超时非阻塞）**：
    - **触发时机**：用户询问版本或要求「检查更新 / 升级 Skill」时必查；新会话首次冷启动或发现本地规则与云端响应不一致时可顺带静默检查（**超时 ≤ 3 秒，网络不可达时静默跳过，绝不阻塞主业务**）。
    - **检查命令**：拉取线上清单中的 `metadata.version` 与本地 `version` 比对：
