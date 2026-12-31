@@ -48,12 +48,7 @@ ZHIVITA_LOGO_SVG = """<svg class="brand-logo-svg" xmlns="http://www.w3.org/2000/
   </g>
 </svg>"""
 
-DEFAULT_BASELINES = [
-    {"title": "开场核身与来意传达", "desc": "首轮礼貌核对客户身份并清晰说明本次致电事由与核心价值。"},
-    {"title": "身份坦诚合规 · 先答后推", "desc": "遇客户追问来电身份或业务细节时先正面回应，无冒充或生硬回避。"},
-    {"title": "业务承诺与口径边界合规", "desc": "未脱离既定业务资料编造价格、优惠幅度或违规承诺。"},
-    {"title": "收尾礼貌完整", "desc": "结束对话前完成必要提醒并以礼貌告别语规范收尾，无拖沓追问。"},
-]
+
 
 
 def esc(val: object) -> str:
@@ -93,7 +88,7 @@ def normalize_zvt_call_record(
 ) -> dict[str, Any]:
     """Convert raw `zvt call-record` JSON payload into the unified full-transcript & content diagnosis model."""
     status = str(raw.get("record_status") or "ready").lower()
-    if status in ("calling", "generating", "failed"):
+    if status != "ready":
         err_obj = raw.get("error") or {}
         err_msg = err_obj.get("message") if isinstance(err_obj, dict) else str(err_obj or "")
         suffix = f"：{err_msg}" if err_msg else "，请等待 ready 后再生成复盘单。"
@@ -103,7 +98,7 @@ def normalize_zvt_call_record(
     bot_id = str(raw.get("bot_id") or raw.get("botId") or "")
     default_title = f"语音 Agent #{bot_id}" if bot_id else "单通通话复盘与内容诊断单"
     agent_name = agent_name_arg or raw.get("bot_name") or raw.get("agentName") or default_title
-    call_result = str(raw.get("call_result") or "已接通")
+    call_result = str(raw.get("call_result") or "接通状态未返回")
     dur = raw.get("duration_sec")
     dur_str = f"{dur} 秒" if dur is not None else ""
     masked_phone = str(raw.get("masked_phone") or "")
@@ -178,8 +173,8 @@ def normalize_zvt_call_record(
             "name": "最终意向标签",
             "actualValue": intent_val,
             "status": "pass",
-            "statusLabel": "已自动判定",
-            "note": "通话挂机后按当前最新编辑版规则判定",
+            "statusLabel": "系统结果" if raw.get("intent_result") else "未返回",
+            "note": "以本通记录为准",
         }
     ]
     extracted_count = 0
@@ -247,7 +242,7 @@ def normalize_zvt_call_record(
         "callRecordId": call_id,
         "callMeta": " · ".join(meta_segs),
         "recordingUrl": raw.get("recording_url") or "",
-        "verdictLabel": f"检出 {len(diag_items)} 项内容待优化" if has_fault else "试听记录已生成 · 流程核对正常",
+        "verdictLabel": f"检出 {len(diag_items)} 项内容待优化" if has_fault else "单通复盘",
         "readOnly": True,
         "metrics": [
             {
@@ -258,9 +253,9 @@ def normalize_zvt_call_record(
             },
             {
                 "label": "内容与规则诊断",
-                "value": f"{len(diag_items)} 项待优化" if has_fault else "未检出异常",
-                "sub": "已核对逐轮应答与合规基线",
-                "tone": "warn" if has_fault else "pass",
+                "value": f"{len(diag_items)} 项待优化" if has_fault else "详见分析",
+                "sub": "依据本通对话记录",
+                "tone": "warn" if has_fault else "default",
             },
             {
                 "label": "本通落库意向",
@@ -275,9 +270,8 @@ def normalize_zvt_call_record(
                 "tone": "pass",
             },
         ],
-        "summary": summary_arg
-        or call_summary
-        or "已完成本通通话完整逐句转写、内容表现诊断及意向与变量提取核对，请查阅下方完整对话记录。",
+        "baselineChecks": raw.get("baselineChecks") or [],
+        "summary": summary_arg or raw.get("reviewSummary") or call_summary or "暂无分析结论。",
         "callSummary": call_summary,
         "diagnosisItems": diag_items,
         "presetVars": preset_vars,
@@ -427,7 +421,7 @@ def render(data: dict[str, Any]) -> str:
     result_audits = _build_result_audits(data)
     baseline_checks = data.get("baselineChecks")
     if not isinstance(baseline_checks, list):
-        baseline_checks = DEFAULT_BASELINES
+        baseline_checks = []
 
     # Assign stable turn anchors (#turn-1, #turn-2, ...) across full dialogue
     seen_turns: set[int] = set()
@@ -489,10 +483,10 @@ def render(data: dict[str, Any]) -> str:
     # Verdict badge
     if data.get("verdictLabel"):
         verdict_label = str(data["verdictLabel"])
-        verdict_is_pass = issue_count == 0
+        verdict_is_pass = issue_count == 0 and bool(baseline_checks)
     elif issue_count == 0:
-        verdict_label = "通话流程与结果核对正常"
-        verdict_is_pass = True
+        verdict_label = "单通复盘"
+        verdict_is_pass = bool(baseline_checks)
     elif has_compare and not read_only:
         verdict_label = f"检出 {issue_count} 项待优化 · 已附优化对比"
         verdict_is_pass = False
@@ -523,16 +517,16 @@ def render(data: dict[str, Any]) -> str:
     else:
         turn_val = f"共 {total_turns} 轮对话" if total_turns else "单通完整还原"
         turn_sub = str(data.get("sceneTurnRange") or f"共 {len(dialogue)} 条逐句记录")
-        diag_val = f"{issue_count} 项待优化" if issue_count else "未检出异常"
+        diag_val = f"{issue_count} 项待优化" if issue_count else "详见分析"
         diag_sub = str(data.get("problemLocation") or data.get("rootCauseCategory") or "逐轮内容与规则核查")
         diag_cls = "metric-box is-warn" if issue_count else "metric-box is-pass"
 
-        intent_disp = str(data.get("finalIntentSummary") or (result_audits[0]["actualValue"] if result_audits else "正常判定"))
+        intent_disp = str(data.get("finalIntentSummary") or (result_audits[0]["actualValue"] if result_audits else "未返回"))
         intent_has_warn = any(a.get("status") in ("warn", "medium", "danger", "high") for a in result_audits[:1])
         intent_cls = "metric-box is-warn" if intent_has_warn else "metric-box is-pass"
-        intent_sub = str(data.get("finalIntentSub") or ("存在档位偏差" if intent_has_warn else "意向标签核对一致"))
+        intent_sub = str(data.get("finalIntentSub") or ("存在档位偏差" if intent_has_warn else "以本通记录为准"))
 
-        ext_val = str(data.get("extractionSummary") or (f"{max(0, len(result_audits) - 1)} 项提取核对" if len(result_audits) > 1 else "结果核对完成"))
+        ext_val = str(data.get("extractionSummary") or (f"{max(0, len(result_audits) - 1)} 项提取核对" if len(result_audits) > 1 else "未提供提取项"))
         ext_sub = str(data.get("extractionSub") or ("已附优化前后对比 Tab" if has_compare else "挂机回传结果逐项核对"))
         metrics_html = (
             f'<div class="metric-box is-brand"><span class="metric-label">完整对话规模</span>'
@@ -546,7 +540,7 @@ def render(data: dict[str, Any]) -> str:
         )
 
     summary_label = str(data.get("summaryLabel") or "本通整体诊断结论")
-    summary_text = str(data.get("summary") or "已完成本通通话全轮次对话还原、内容应答诊断及挂机结果核对。")
+    summary_text = str(data.get("summary") or "暂无分析结论。")
 
     meta_parts = []
     if bot_id:
@@ -595,11 +589,7 @@ def render(data: dict[str, Any]) -> str:
     if diag_cards_html:
         diag_body_html = f'<div class="diag-list">{"".join(diag_cards_html)}</div>'
     else:
-        diag_body_html = (
-            '<div class="pass-empty-banner">'
-            "<strong>✓ 本通未检出明显话术应答或意向判定异常：</strong>各轮次客户诉求承接自然，业务信息传达与挂机收尾均符合规范。"
-            "</div>"
-        )
+        diag_body_html = "" if baseline_checks else '<div class="preset-strip">暂无逐轮诊断项。</div>'
 
     base_items_html = []
     for b in baseline_checks:
@@ -610,11 +600,9 @@ def render(data: dict[str, Any]) -> str:
             )
     baseline_grid_html = f'<div class="baseline-checks">{"".join(base_items_html)}</div>' if base_items_html else ""
 
-    diag_heading_suffix = (
-        f"（{issue_count} 项待优化 · {len(base_items_html)} 项基线达标）"
-        if issue_count
-        else f"（未检出异常 · {len(base_items_html)} 项基线达标）"
-    )
+    diag_heading_suffix = f"（{issue_count} 项待优化）" if issue_count else ""
+    if base_items_html:
+        diag_heading_suffix += f"（{len(base_items_html)} 项已核实）"
     sec_diagnosis_html = (
         '<section id="sec-diagnosis" class="section-card anchor-target">'
         '<div class="section-head">'
@@ -706,7 +694,7 @@ def render(data: dict[str, Any]) -> str:
     # Build Tab 1 TOC HTML
     sublist_block = f'<div class="toc-sublist">{"".join(diag_sublinks_html)}</div>' if diag_sublinks_html else ""
     diag_count_cls = "toc-count is-warn" if issue_count else "toc-count is-pass"
-    diag_count_txt = str(issue_count) if issue_count else "通过"
+    diag_count_txt = str(issue_count) if issue_count else "复盘"
     turn_badge_toc = f"{total_turns} 轮" if total_turns else str(len(dialogue))
 
     rail_diag_items = [
@@ -852,8 +840,7 @@ def render(data: dict[str, Any]) -> str:
         next_html = esc(data["nextStepHint"])
     elif issue_count == 0:
         next_html = (
-            "本通对话流程、意向判定与信息提取表现正常。如试听体验符合预期，可继续拨打测试其他分支场景，或在对话中回复 "
-            '<span class="reply-chip">提交发布审核</span> 推进正式上线。'
+            "可结合业务目标核对关键轮次、意向与提取结果。缺少转写时，请补充对话内容后再判断应答表现。"
         )
     elif not has_compare or read_only:
         next_html = (

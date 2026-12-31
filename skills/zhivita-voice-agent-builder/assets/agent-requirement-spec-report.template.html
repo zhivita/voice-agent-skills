@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>语音 Agent 需求确认单 — ZhiVita Voice Agent</title>
+  <style>
+    /* ===================== ZhiVita Voice Agent Unified Report Design System ===================== */
+    :root {
+      --font-sans: "Inter", "Plus Jakarta Sans", "Source Han Sans SC", -apple-system, BlinkMacSystemFont,
+                   "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-num: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --bg-page: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #e5e7eb;
+      --border-subtle: #eef0f4;
+      --border-strong: #cbd5e1;
+
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-tertiary: #64748b;
+      --ink-muted: #94a3b8;
+
+      --brand: #0a4dfb;
+      --brand-soft: #f2f6ff;
+      --brand-tint: #f8fbff;
+      --brand-border: #bfdbfe;
+
+      --pass-text: #176b38;
+      --pass-bg: #edf8f1;
+      --pass-border: #b7e4c7;
+
+      --warn-text: #8a5b00;
+      --warn-bg: #fff7e8;
+      --warn-border: #f3d495;
+
+      --danger-text: #a61d24;
+      --danger-bg: #fff1f0;
+      --danger-border: #ffccc7;
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+      --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      background-image:
+        radial-gradient(ellipse 68% 360px at 50% 0%, rgba(10, 77, 251, 0.065), rgba(6, 182, 212, 0.025) 48%, transparent 78%);
+      background-repeat: no-repeat;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .page-wrap {
+      max-width: 948px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+      transition: max-width 160ms ease;
+    }
+
+    .page-wrap.is-toc-active { max-width: 1188px; }
+    .brand-topbar-outer { max-width: 912px; margin: 0 auto 14px; }
+    .page-wrap.is-toc-active .brand-topbar-outer { max-width: 1160px; }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 912px);
+      gap: 20px;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .page-wrap.is-toc-active .report-grid {
+      grid-template-columns: minmax(0, 912px) 228px;
+    }
+
+    .report-main { min-width: 0; }
+    .anchor-target { scroll-margin-top: 22px; }
+
+    /* Top Brand Bar */
+    .brand-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 4px;
+    }
+
+    .brand-lockup { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-logo-svg { height: 19px; width: auto; display: block; }
+    .brand-divider { width: 1px; height: 14px; background: var(--border-strong); }
+    .brand-product { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+
+    .doc-type-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+    }
+
+    .topbar-time { font-size: 12.5px; color: var(--ink-tertiary); }
+
+    /* Sticky Side Module Anchor Rail */
+    .toc-rail {
+      display: none;
+      position: sticky;
+      top: 24px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 12px 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .page-wrap.is-toc-active .toc-rail { display: block; }
+
+    .toc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 6px 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .toc-head-left { display: inline-flex; align-items: center; gap: 6px; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+
+    .toc-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .toc-link::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 7px;
+      bottom: 7px;
+      width: 2.5px;
+      border-radius: 2px;
+      background: transparent;
+    }
+
+    .toc-link:hover { background: var(--surface-muted); color: var(--ink); }
+    .toc-link.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .toc-link.active::before { background: var(--brand); }
+    .toc-link-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .toc-count {
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-muted);
+      color: var(--ink-tertiary);
+    }
+
+    .toc-count.is-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+
+    .toc-top-btn {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-tertiary);
+      text-decoration: none;
+      padding-bottom: 4px;
+    }
+
+    .toc-top-btn:hover { color: var(--brand); }
+    .toc-mobile-bar { display: none; }
+
+    /* Cards */
+    .hero-card, .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0a4dfb 0%, #38bdf8 60%, #06b6d4 100%);
+    }
+
+    .hero-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .hero-title { margin: 0 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 18px;
+      font-size: 13px;
+      color: var(--ink-tertiary);
+    }
+
+    .meta-strip strong { color: var(--ink-secondary); font-weight: 600; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .goal-banner {
+      background: linear-gradient(135deg, #f2f6ff 0%, #f8fbff 100%);
+      border: 1px solid var(--brand-border);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+    }
+
+    .goal-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .goal-text { margin: 0; font-size: 14.5px; font-weight: 600; color: #1e293b; }
+
+    /* Pending Gaps Callout */
+    .callout-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-xl);
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+
+    .callout-title {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--warn-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout-list { margin: 0; padding-left: 20px; color: #78350f; display: flex; flex-direction: column; gap: 5px; }
+
+    /* Sections */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .section-title { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+
+    .section-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      font-family: var(--font-num);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .section-sub { font-size: 12.5px; color: var(--ink-tertiary); }
+
+    .kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+    .kv-item.full { grid-column: 1 / -1; }
+    .kv-label { font-size: 12px; font-weight: 600; color: var(--ink-tertiary); margin-bottom: 5px; }
+    .kv-value {
+      font-size: 13.5px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      color: var(--ink);
+    }
+
+    .block-group { display: flex; flex-direction: column; gap: 14px; }
+    .block-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+    }
+    .block-item.redline { background: var(--danger-bg); border-color: var(--danger-border); }
+    .block-label { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+    .block-item.redline .block-label { color: var(--danger-text); }
+    .step-list, .bullet-list { margin: 0; padding-left: 20px; color: var(--ink-secondary); display: flex; flex-direction: column; gap: 4px; }
+    .block-item.redline .bullet-list { color: #7f1d1d; }
+    .empty-hint { color: var(--ink-tertiary); font-size: 13px; }
+
+    .sub-title {
+      margin: 18px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sub-title:first-of-type { margin-top: 0; }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); }
+    th {
+      text-align: left;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      font-weight: 600;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--ink-secondary); }
+    tr:last-child td { border-bottom: none; }
+
+    .code-tag {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--surface-muted);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-builtin { background: var(--surface-muted); color: var(--ink-secondary); border-color: var(--border-strong); }
+    .pill-custom { background: var(--brand-soft); color: var(--brand); border-color: var(--brand-border); }
+
+    .file-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .file-ext {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* Footer */
+    .action-footer {
+      background: var(--surface);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .action-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .action-desc { margin: 0; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.65; }
+
+    .reply-chip {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 1px 9px;
+      border-radius: 6px;
+      margin: 0 2px;
+    }
+
+    .brand-foot-note { text-align: center; font-size: 12px; color: var(--ink-muted); margin-top: 20px; }
+
+    @media (max-height: 559px) {
+      .page-wrap.is-toc-active { max-width: 948px; }
+      .page-wrap.is-toc-active .report-grid { grid-template-columns: minmax(0, 912px); }
+      .page-wrap.is-toc-active .toc-rail,
+      .page-wrap.is-toc-active .toc-mobile-bar { display: none !important; }
+    }
+
+    @media (max-width: 1120px) {
+      .page-wrap, .page-wrap.is-toc-active { max-width: 940px; }
+      .report-grid, .page-wrap.is-toc-active .report-grid { grid-template-columns: minmax(0, 1fr); }
+      .toc-rail, .page-wrap.is-toc-active .toc-rail { display: none; }
+      .page-wrap.is-toc-active .toc-mobile-bar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 9px 12px;
+        margin-bottom: 14px;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-subtle);
+        scrollbar-width: none;
+      }
+      .toc-mobile-bar::-webkit-scrollbar { display: none; }
+      .toc-pill-link {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 11px;
+        border-radius: var(--radius-pill);
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+        background: var(--surface-subtle);
+        border: 1px solid var(--border-subtle);
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .toc-pill-link.active { color: var(--brand); background: var(--brand-soft); border-color: var(--brand-border); font-weight: 600; }
+      .anchor-target { scroll-margin-top: 66px; }
+    }
+
+    @media (max-width: 720px) {
+      .kv-grid { grid-template-columns: 1fr; }
+      .hero-card, .section-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body id="page-top">
+  <div id="page-wrap" class="page-wrap is-toc-active">
+
+    <!-- Top Official Brand Bar -->
+    <div class="brand-topbar brand-topbar-outer">
+      <div class="brand-lockup">
+        <svg class="brand-logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1033.1 217.2" aria-label="ZhiVita">
+          <defs>
+            <linearGradient id="zv-grad-1" x1="35.3" y1="21.7" x2="187.4" y2="21.7" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0a4dfb"/>
+            </linearGradient>
+            <linearGradient id="zv-grad-2" x1="57" y1="195.5" x2="209.1" y2="195.5" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#0a4dfb"/><stop offset="1" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <g>
+            <path fill="url(#zv-grad-1)" d="M35.3,0h130.4l21.7,43.5H57L35.3,0Z"/>
+            <path fill="#0c61f3" d="M187.4,43.5h57l-103.2,103.2-19-38s65.2-65.2,65.2-65.2Z"/>
+            <path fill="#0c61f3" d="M0,173.8l103.2-103.2,19,38-65.2,65.2H0Z"/>
+            <path fill="url(#zv-grad-2)" d="M57,173.8h130.4l21.7,43.4H78.8l-21.7-43.4Z"/>
+          </g>
+          <g fill="#0f172a">
+            <path d="M306.9,27.2h122.2v27.2l-85.5,108.6h88.3v27.2h-124.9v-25.8l85.5-110h-85.5v-27.2Z"/>
+            <path d="M453.5,27.2h28.5v56.9c8.1-13,22.5-19.6,39.9-19.6,27.2,0,42.9,17.4,42.9,47.2v78.3h-28.5v-74.8c0-17.1-9-26.3-23.6-26.3s-30.7,10.9-30.7,29.1v72.1h-28.5V27.2h0Z"/>
+            <rect x="586.3" y="70.7" width="28.5" height="119.4"/>
+            <path d="M628.5,27.2h30.1l40.5,118.4,40.5-118.4h30.1l-55.7,162.9h-29.9l-55.7-162.9h0Z"/>
+            <rect x="783.2" y="70.7" width="28.5" height="119.4"/>
+            <path d="M847,46.2l28.5-10.9v35.3h23.1v23.9h-23.1v53.5c0,12.8,4.9,19,16.3,19h9.5v23.9c-4.1.8-9.5,1.4-15.5,1.4-26.1,0-38.8-14.1-38.8-41.6v-56.2h-17.7v-23.9h17.7v-24.4h0Z"/>
+            <path fill-rule="evenodd" d="M1005.4,70.6h27.7v119.5h-27.7v-16.8c-9,12.5-22.5,19-38.8,19-30.7,0-51.6-26.1-51.6-61.9s20.9-61.9,51.6-61.9,29.9,6.5,38.8,19v-16.8h0ZM973.3,167.3c19,0,32-15.2,32-36.9s-13-36.9-32-36.9-31.2,15.2-31.2,36.9,12.2,36.9,31.2,36.9Z"/>
+            <circle cx="600.5" cy="40.4" r="15.8"/>
+            <circle cx="797.5" cy="40.4" r="15.8"/>
+          </g>
+        </svg>
+        <span class="brand-divider"></span>
+        <span class="brand-product">Voice Agent</span>
+        <span class="doc-type-pill">需求确认单</span>
+      </div>
+      <div class="topbar-time num" id="spec-generated-at">生成时间：2026-12-30 12:20（北京时间）</div>
+    </div>
+
+    <!-- Compact Top Anchor Strip -->
+    <nav class="toc-mobile-bar" aria-label="报告模块快捷导航">
+      <a class="toc-pill-link active" href="#sec-overview" data-target="sec-overview">核心目标</a>
+      <a class="toc-pill-link" href="#sec-gaps" data-target="sec-gaps">待确认项 (3)</a>
+      <a class="toc-pill-link" href="#sec-basic" data-target="sec-basic">1. 基础信息</a>
+      <a class="toc-pill-link" href="#sec-biz" data-target="sec-biz">2. 业务要求</a>
+      <a class="toc-pill-link" href="#sec-callback" data-target="sec-callback">3. 回传需求</a>
+      <a class="toc-pill-link" href="#sec-files" data-target="sec-files">4. 参考附件</a>
+      <a class="toc-pill-link" href="#sec-next" data-target="sec-next">下一步确认</a>
+    </nav>
+
+    <div class="report-grid">
+      <main id="report-main" class="report-main">
+
+        <!-- 顶部概览 -->
+        <header id="sec-overview" class="hero-card anchor-target">
+          <div class="hero-head">
+            <div>
+              <h1 class="hero-title" id="spec-agent-name">医美老客周年庆回访邀约助手</h1>
+              <div class="meta-strip">
+                <span><strong>所属行业 / 业务场景：</strong><span id="spec-industry-scene">医疗健康 · 回访</span></span>
+                <span><strong>当前阶段：</strong>搭建前需求细节对齐</span>
+              </div>
+            </div>
+            <span class="status-badge"><span class="status-dot"></span>待客户确认</span>
+          </div>
+          <div class="goal-banner">
+            <div class="goal-label">核心业务目标</div>
+            <p class="goal-text" id="spec-goal">触达近 6 个月到院消费的老客户，告知周年庆老客专属皮肤检测与护理体验权益，确认客户意向并约定到院时间或由专属顾问跟进。</p>
+          </div>
+        </header>
+
+        <!-- 待确认事项 -->
+        <section id="sec-gaps" class="callout-warn anchor-target">
+          <h2 class="callout-title">⚠️ 以下 3 项为您暂未明确说明、由助手暂拟默认方案的条目，请重点核对</h2>
+          <ul class="callout-list" id="spec-assumptions">
+            <li><strong>活动截止日期：</strong>暂按「本月底前到院有效」处理（默认推荐），如需精确日期请告知。</li>
+            <li><strong>跟进承接方式：</strong>客户暂不确定具体时间时，暂按「确认本机手机号后由专属顾问添加微信保留名额」处理。</li>
+            <li><strong>医疗禁忌与报价边界：</strong>未上传价目表前，严格不口头承诺具体升级项目价格与疗效，涉孕期/皮肤破损统一提示暂缓体验。</li>
+          </ul>
+        </section>
+
+        <!-- 一、基础信息 -->
+        <section id="sec-basic" class="section-card anchor-target">
+          <div class="section-head">
+            <h2 class="section-title"><span class="section-index">1</span>基础信息</h2>
+            <span class="section-sub">对应语音 Agent 基础设定</span>
+          </div>
+          <div class="kv-grid">
+            <div class="kv-item">
+              <div class="kv-label">所属行业</div>
+              <div class="kv-value">医疗健康</div>
+            </div>
+            <div class="kv-item">
+              <div class="kv-label">业务场景</div>
+              <div class="kv-value">回访</div>
+            </div>
+            <div class="kv-item full">
+              <div class="kv-label">业务背景与外呼身份</div>
+              <div class="kv-value">代表机构客户关怀中心致电近半年到院老客户（以「客户关怀顾问」中性身份自称），语气亲切自然、不过度推销，重点传递周年庆老客免费权益并协助预约到院时段。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 二、业务要求 -->
+        <section id="sec-biz" class="section-card anchor-target">
+          <div class="section-head">
+            <h2 class="section-title"><span class="section-index">2</span>业务要求</h2>
+            <span class="section-sub">沟通主流程、合规红线与表达风格</span>
+          </div>
+          <div class="block-group">
+            <div class="block-item">
+              <div class="block-label">核心业务流程</div>
+              <ol class="step-list">
+                <li><strong>身份问候与开场：</strong>礼貌称呼客户姓氏，说明致电来意（机构周年庆老客回馈礼遇通知）。</li>
+                <li><strong>专属权益传达：</strong>介绍老客专享免费皮肤检测 + 基础护理体验名额，说明无强制消费。</li>
+                <li><strong>时间预约 / 加微承接：</strong>询问客户本周或周末方便到院的时段；暂不确定时间时引导确认本机号加微信保留名额。</li>
+                <li><strong>礼貌收尾：</strong>复述已确认的预约时段或加微跟进方式，致谢并以「再见」礼貌挂机。</li>
+              </ol>
+            </div>
+
+            <div class="block-item redline">
+              <div class="block-label">业务规则、合规红线与特殊场景</div>
+              <ul class="bullet-list">
+                <li>严禁承诺「绝对有效」「永久改善」等夸大医疗功效用语，不口头编造未经授权的项目价格或折扣。</li>
+                <li>严禁冒充真人或否认 AI 身份；客户追问是否为机器人时，坦诚说明是机构智能关怀助理并自然接回权益确认。</li>
+                <li>最多温和挽留 1 次；客户第 2 次明确拒绝或表示反感时，立即致歉并以含「再见」的祝福语结束通话。</li>
+              </ul>
+            </div>
+
+            <div class="block-item">
+              <div class="block-label">对话表达要求</div>
+              <div style="color:var(--ink-secondary);font-size:13.5px;">
+                沟通风格：<strong>亲切顾问</strong> ｜ 推进力度：<strong>适度引导</strong> ｜ 补充要求：单句简短口语化，先回应客户顾虑再推进预约
+              </div>
+            </div>
+
+            <div class="block-item">
+              <div class="block-label">业务知识与参考资料（选填）</div>
+              <div class="empty-hint">已关联下方《周年庆老客回馈活动口径说明.docx》，生成后将自动挂载至该语音 Agent 专属知识库。</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 三、回传需求 -->
+        <section id="sec-callback" class="section-card anchor-target">
+          <div class="section-head">
+            <h2 class="section-title"><span class="section-index">3</span>回传需求</h2>
+            <span class="section-sub">意向分级、呼前预置信息与通话后提取信息</span>
+          </div>
+
+          <h3 class="sub-title">
+            <span>意向判定需求（默认 9 档体系，按优先级命中）</span>
+            <span class="section-sub">包含明确拒绝负向档与系统拨打状态兜底</span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 28%;">意向标签</th>
+                  <th style="width: 16%;">类型</th>
+                  <th style="width: 56%;">判定条件</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>A(高意向)</strong></td>
+                  <td><span class="pill pill-custom">业务意向</span></td>
+                  <td>客户明确约定到院日期/时段，或确认同意添加顾问微信锁定权益名额</td>
+                </tr>
+                <tr>
+                  <td><strong>B(有意向待跟进)</strong></td>
+                  <td><span class="pill pill-custom">业务意向</span></td>
+                  <td>客户对活动有兴趣或主动询问项目细节，但暂未敲定具体时间</td>
+                </tr>
+                <tr>
+                  <td><strong>C(一般/浅层接通)</strong></td>
+                  <td><span class="pill pill-builtin">系统兜底</span></td>
+                  <td>正常接通但未明确表态或忙线中途挂断的常规兜底归类</td>
+                </tr>
+                <tr>
+                  <td><strong>D(明确拒绝)</strong></td>
+                  <td><span class="pill pill-custom">业务意向</span></td>
+                  <td>客户明确表示不需要、没兴趣或要求不再联系</td>
+                </tr>
+                <tr>
+                  <td><strong>E(未接通) / F(空号停机)</strong></td>
+                  <td><span class="pill pill-builtin">系统内置</span></td>
+                  <td>未接听、占线、关机及停机空号等通信状态自动归类</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-title">
+            <span>预置变量（呼前客户名单传入）</span>
+            <span class="section-sub">文本/语音测试弹窗默认填入示例值</span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 24%;">变量名</th>
+                  <th style="width: 50%;">说明</th>
+                  <th style="width: 26%;">示例值</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="code-tag">客户姓氏</span></td>
+                  <td>外呼名单传入的客户姓氏与称呼，用于开场礼貌问候</td>
+                  <td>林女士</td>
+                </tr>
+                <tr>
+                  <td><span class="code-tag">上次体验项目</span></td>
+                  <td>近半年内到院消费过的护理名称，用于建立熟客信任感</td>
+                  <td>水光补水护理</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-title">
+            <span>提取变量（满 15 秒以上有效通话自动复核回传）</span>
+            <span class="section-sub">由系统自动匹配最优提取策略</span>
+          </h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 28%;">变量名</th>
+                  <th style="width: 72%;">提取说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="code-tag">预约到院时段</span></td>
+                  <td>提取客户明确确认的预计到院日期或时段（如「本周六下午」），未确认记为「未明确」</td>
+                </tr>
+                <tr>
+                  <td><span class="code-tag">加微跟进意愿</span></td>
+                  <td>客户对添加专属顾问微信接收预约凭证的态度（同意加微 / 拒绝加微 / 未提及）</td>
+                </tr>
+                <tr>
+                  <td><span class="code-tag">主要顾虑原因</span></td>
+                  <td>客户犹豫或婉拒时的核心顾虑（近期没空 / 路程较远 / 担心推销 / 无顾虑）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 四、参考附件 -->
+        <section id="sec-files" class="section-card anchor-target">
+          <div class="section-head">
+            <h2 class="section-title"><span class="section-index">4</span>参考附件</h2>
+            <span class="section-sub">随对话并列上传的业务参考资料</span>
+          </div>
+          <div class="file-list">
+            <div class="file-chip">
+              <span class="file-ext">DOCX</span>
+              <span>周年庆老客回馈活动口径说明.docx</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 底部确认指引 -->
+        <footer id="sec-next" class="action-footer anchor-target">
+          <h3 class="action-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0a4dfb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            下一步操作指引
+          </h3>
+          <p class="action-desc">
+            请核对以上需求方案：若认可默认方案，请直接在对话中回复 <span class="reply-chip">按默认确认</span>，助手将立即为您生成可试听测试的语音 Agent 详情卡片；如需微调，直接回复对应编号或修改意见即可。
+          </p>
+        </footer>
+
+        <div class="brand-foot-note">ZhiVita Voice Agent · 语音智能体需求确认单</div>
+      </main>
+
+      <!-- Sticky Side Module Anchor Navigation -->
+      <aside class="toc-rail" aria-label="报告模块导航">
+        <div class="toc-head">
+          <span class="toc-head-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0a4dfb" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <span>模块导航</span>
+          </span>
+          <span style="font-size:11px;color:var(--warn-text);font-weight:600;">待确认</span>
+        </div>
+
+        <nav class="toc-nav">
+          <a class="toc-link active" href="#sec-overview" data-target="sec-overview">
+            <span class="toc-link-label">核心业务目标</span>
+          </a>
+          <a class="toc-link" href="#sec-gaps" data-target="sec-gaps">
+            <span class="toc-link-label">待核对默认项</span>
+            <span class="toc-count is-warn">3</span>
+          </a>
+          <a class="toc-link" href="#sec-basic" data-target="sec-basic">
+            <span class="toc-link-label">1. 基础信息</span>
+          </a>
+          <a class="toc-link" href="#sec-biz" data-target="sec-biz">
+            <span class="toc-link-label">2. 业务要求</span>
+          </a>
+          <a class="toc-link" href="#sec-callback" data-target="sec-callback">
+            <span class="toc-link-label">3. 回传需求</span>
+          </a>
+          <a class="toc-link" href="#sec-files" data-target="sec-files">
+            <span class="toc-link-label">4. 参考附件</span>
+            <span class="toc-count">1</span>
+          </a>
+          <a class="toc-link" href="#sec-next" data-target="sec-next">
+            <span class="toc-link-label">下一步操作指引</span>
+          </a>
+        </nav>
+
+        <a class="toc-top-btn" href="#page-top">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+          <span>回到顶部</span>
+        </a>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var wrap = document.getElementById("page-wrap");
+      var mainEl = document.getElementById("report-main");
+      var targetIds = ["sec-overview", "sec-gaps", "sec-basic", "sec-biz", "sec-callback", "sec-files", "sec-next"];
+      var links = Array.prototype.slice.call(document.querySelectorAll("[data-target]"));
+
+      function syncTocVisibility() {
+        if (!wrap || !mainEl) return;
+        var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        var contentHeight = mainEl.offsetHeight || 0;
+        wrap.classList.toggle("is-toc-active", vh >= 560 && contentHeight >= 860);
+      }
+
+      function setActive(id) {
+        links.forEach(function (el) {
+          el.classList.toggle("active", el.getAttribute("data-target") === id);
+        });
+      }
+
+      links.forEach(function (el) {
+        el.addEventListener("click", function () { setActive(el.getAttribute("data-target")); });
+      });
+
+      var ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(function () {
+          var current = targetIds[0];
+          for (var i = 0; i < targetIds.length; i++) {
+            var node = document.getElementById(targetIds[i]);
+            if (node && node.getBoundingClientRect().top <= 120) current = targetIds[i];
+          }
+          if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24)) {
+            current = targetIds[targetIds.length - 1];
+          }
+          setActive(current);
+          ticking = false;
+        });
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", syncTocVisibility, { passive: true });
+      if (window.ResizeObserver && mainEl) new ResizeObserver(syncTocVisibility).observe(mainEl);
+      syncTocVisibility();
+      onScroll();
+    })();
+  </script>
+</body>
+</html>

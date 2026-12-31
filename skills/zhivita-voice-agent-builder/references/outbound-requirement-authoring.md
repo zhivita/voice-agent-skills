@@ -1,6 +1,6 @@
-# 外呼语音 Agent 需求编写指南（`agent_requirement_spec.json` v1.0）
+# 外呼需求整理与客户确认
 
-本指南用于 AI 助手在协助业务人员编写、梳理或补全外呼语音 Agent 需求时，产出严格符合 ZhiVita Voice Agent 专业定制标准的 `agent_requirement_spec.json`，并通过 `zvt agent send --spec` 内置校验（或离线校验脚本）提交云端搭建。
+客户通过对话和资料提供需求，通过 HTML 核对业务内容。以下字段和 JSON 示例仅供宿主内部整理与提交。
 
 ---
 
@@ -9,7 +9,7 @@
 | 场景 | 适用条件 | 动作 |
 | --- | --- | --- |
 | **极速体验** | 用户只想快速试听效果，只给了一句话（行业/场景/卖点），不要求精细流程或回传字段 | 无需写 JSON；直接拼接固定话术调用 `zvt agent send --wait`：<br>`<用户一句话需求> 请参照以上业务要求，自行补足业务细节，快速搭建一个可直接体验的语音 Agent，过程中无需向我确认，直接完成搭建。` |
-| **专业定制** | 用户要用于真实业务外呼、有明确流程/红线/意向分级/变量回传要求，或提供了参考文档/话术稿 | 按本文第 2–3 节编写 `agent_requirement_spec.json` → 运行校验脚本 → 调 `zvt agent send --spec <json> [--file <原始附件>] --wait` |
+| **专业定制** | 用户要用于真实业务外呼、有明确流程/红线/意向分级/变量回传要求，或提供了参考文档/话术稿 | 宿主按 §2 整理需求，按 §3 渲染 HTML 交客户确认。确认后校验最终 JSON，再按搭建指令提交。 |
 
 ---
 
@@ -96,7 +96,7 @@
 
 ---
 
-## 3. 标准 JSON 模板与本地校验闭环
+## 3. 宿主内部数据与客户确认单
 
 ### 3.1 结构骨架（`schemaVersion` 固定 `"1.0"`）
 ```json
@@ -140,12 +140,25 @@
 }
 ```
 
-### 3.2 编写后必跑本地确定性校验
-写完 JSON 落盘后，立即执行本 Skill 配套的校验脚本（全部通过退出码为 `0`；未通过则按逐条 `[字段路径]` 报错定点修复，最多修 5 次）：
+### 3.2 本地生成客户确认单
+
+在当前任务目录运行，下文 `<SKILL_DIR>` 指本 Skill 的安装目录。按 §3.1 写内部草稿，未确定的业务事实留空。每个实际缺口、建议或资料冲突用一个 `--gap`，每份附件用一个 `--attachment`，只传文件名。无对应项时省略参数。两者均不写入 JSON。
+
 ```bash
-python3 "<SKILL_DIR>/scripts/validate_requirement_spec.py" "<agent_requirement_spec.json 路径>"
+python3 "<SKILL_DIR>/scripts/render_requirement_report.py" \
+  --spec requirement_draft.json \
+  --agent-name "<拟定名称>" \
+  --gap "客户明确拒绝后如何处理？建议直接致谢结束通话。" \
+  --attachment "产品说明.pdf" \
+  --output requirement_confirmation_report.html
 ```
-校验通过后，通过 CLI 提交云端搭建（用户原始附件通过 `--file` 并列透传）：
+
+只交付渲染后的 HTML。请客户在对话里按编号回复或确认整单。金额、政策冲突与高风险承诺必须明确解决，不得自行选定。按搭建 Skill 第 3 节处理修改与确认。
+
+### 3.3 确认后校验最终提交文件
+
+将确认内容落实到 `agent_requirement_spec.json`，不得保留待定占位或未采纳的建议。按报错路径修复格式问题，最多修 5 次。业务内容变化须重新出单确认。仅退出码为 0 且客户已要求搭建时执行搭建 Skill 模板 2。
+
 ```bash
-zvt agent send --spec "<agent_requirement_spec.json 路径>" [--file "<原始附件路径>"] --wait
+python3 "<SKILL_DIR>/scripts/validate_requirement_spec.py" agent_requirement_spec.json
 ```

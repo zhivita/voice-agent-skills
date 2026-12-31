@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Official ZhiVita Voice Agent skill suite for building, test-calling, and iterating AI outbound voice agents via @zhivita/cli.",
-    "version": "1.0.5"
+    "version": "1.0.6"
   },
   "plugins": [
     {

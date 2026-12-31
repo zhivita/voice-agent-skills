@@ -1,6 +1,6 @@
 # 外呼场景样例（`examples/`）
 
-本目录提供 3 个已通过 `validate_requirement_spec.py` 全量校验的标准 `agent_requirement_spec.json` 模板，可直接复制修改并提交搭建。
+以下 JSON 是宿主内部数据样例。客户通过 HTML 需求确认单核对内容，在对话中回复。
 
 | 样例文件 | 行业 | 场景 | 风格与推进力度 |
 | --- | --- | --- | --- |
@@ -11,12 +11,7 @@
 ## 使用方式
 
 ```bash
-# 1. 可选：本地离线校验
-python3 skills/zhivita-voice-agent-builder/scripts/validate_requirement_spec.py \
-  examples/auto-maintenance-invite.json
-
-# 2. 直接提交云端搭建（可选通过 --file 透传原始产品手册/FAQ）
-zvt agent send \
+python3 skills/zhivita-voice-agent-builder/scripts/render_requirement_report.py \
   --spec examples/auto-maintenance-invite.json \
-  --wait
+  --output requirement_confirmation_report.html
 ```
